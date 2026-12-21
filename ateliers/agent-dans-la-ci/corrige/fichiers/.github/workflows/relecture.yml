@@ -1,0 +1,19 @@
+# Teste chaque pull request, même venue d'un fork : son code tourne, sans clé et sans droit d'écriture.
+name: Relecture
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tester le code de la PR
+        run: npm test

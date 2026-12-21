@@ -1,0 +1,32 @@
+# Chaque changement de l'application arrivé sur main part en production.
+name: Production
+
+on:
+  push:
+    branches: [main]
+    paths: [src/**, package.json]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false # un déploiement commencé va au bout
+
+jobs:
+  deployer:
+    environment: production # l'accord d'abord, le secret ensuite
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Déployer
+        env:
+          CLE_DEPLOIEMENT: ${{ secrets.CLE_DEPLOIEMENT }}
+        run: node scripts/deployer.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: livraison
+          path: livraison.json

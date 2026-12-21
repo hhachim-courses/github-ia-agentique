@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "taches": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["outils-mcp/serveur-taches.mjs"],
+      "env": { "TACHES_JETON": "jeton-exercice-4f9a" },
+      "tools": ["*"]
+    }
+  }
+}

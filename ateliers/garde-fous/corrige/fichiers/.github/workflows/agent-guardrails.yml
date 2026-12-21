@@ -1,0 +1,82 @@
+# Corrigé. Le contrôle à exiger est le commit status « human-approval », pas le job « evaluate » :
+# le job est vert dès qu'il a pu évaluer la PR, c'est le status qui porte le verdict.
+name: agent-guardrails
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+# Toute permission non citée vaut none.
+permissions:
+  pull-requests: read # lire la PR et ses revues
+  statuses: write # écrire le verdict sur le dernier commit de la PR
+
+concurrency:
+  group: agent-guardrails-${{ github.event.pull_request.number }}
+  cancel-in-progress: true # l'évaluation la plus récente relit tout : l'ancienne est inutile
+
+jobs:
+  evaluate:
+    if: github.event.pull_request.base.ref == 'main'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      # Pas de checkout : le code de la PR n'est ni lu ni exécuté.
+      - name: Publier le verdict « human-approval »
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const number = context.payload.pull_request.number;
+            const eventSha = context.payload.pull_request.head.sha;
+
+            const publish = (sha, state, description) =>
+              github.rest.repos.createCommitStatus({
+                owner, repo, sha, state, context: "human-approval",
+                description: description.slice(0, 140),
+                target_url: `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+              });
+
+            try {
+              // État relu au moment du run, pas celui de l'événement.
+              // latestOpinionatedReviews : le dernier avis (approbation, refus, avis retiré) de chaque personne.
+              // writersOnly : seulement les personnes qui ont le droit d'écriture.
+              const { repository } = await github.graphql(`
+                query($owner: String!, $repo: String!, $number: Int!) {
+                  repository(owner: $owner, name: $repo) {
+                    pullRequest(number: $number) {
+                      headRefOid
+                      author { __typename login }
+                      latestOpinionatedReviews(first: 100, writersOnly: true) {
+                        nodes { state commit { oid } author { __typename login } }
+                      }
+                    }
+                  }
+                }`, { owner, repo, number });
+
+              const pr = repository.pullRequest;
+              const human = pr.latestOpinionatedReviews.nodes
+                .filter(r => r.author?.__typename === "User" && r.author.login !== pr.author?.login);
+              const refused = human.filter(r => r.state === "CHANGES_REQUESTED");
+              const approved = human.filter(r => r.state === "APPROVED" && r.commit?.oid === pr.headRefOid);
+              const stale = human.filter(r => r.state === "APPROVED" && r.commit?.oid !== pr.headRefOid);
+
+              core.info(`Auteur de la PR : ${pr.author?.login} (${pr.author?.__typename})`);
+              core.info(`Dernier commit : ${pr.headRefOid}`);
+              core.info(`Approuvent ce commit : ${approved.map(r => r.author.login).join(", ") || "personne"}`);
+              core.info(`Approuvaient un ancien commit : ${stale.map(r => r.author.login).join(", ") || "personne"}`);
+
+              if (refused.length > 0) {
+                await publish(pr.headRefOid, "failure", `Changes requested by ${refused[0].author.login}`);
+              } else if (approved.length === 0) {
+                await publish(pr.headRefOid, "pending", "Waiting for a human approval of the latest commit");
+              } else {
+                await publish(pr.headRefOid, "success", `Approved by ${approved[0].author.login}`);
+              }
+            } catch (error) {
+              // Ne jamais laisser un ancien « success » en place si l'évaluation échoue.
+              await publish(eventSha, "error", "Evaluation failed, see the workflow run");
+              throw error;
+            }

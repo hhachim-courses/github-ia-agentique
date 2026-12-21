@@ -1,0 +1,14 @@
+visibilite = "public"
+actions_creent_des_pr = true # ouvrir-pr.sh ouvre la pull request avec le jeton du workflow
+
+# Le dépôt de l'élève est un fork : l'exercice 4 y ouvre une vraie PR venue d'ailleurs, sans second compte.
+# Le compte qui possède l'amont ne peut pas le forker : une organisation, donc. Voir amont/publier.sh.
+# Vide : make creer fait un dépôt ordinaire, et l'exercice 4 ne se joue qu'en lecture.
+[fork]
+amont = "hhachim-courses-workshops/ia-agentique-amont"
+
+# GitHub bloque pull_request_target par défaut sur un dépôt public. L'exercice 4 a besoin de la panne :
+# cette politique la permet, et l'élève la retire à la fin.
+[politique_actions]
+nom = "Laisser passer pull_request_target"
+evenements = ["push", "pull_request", "pull_request_target", "workflow_dispatch", "schedule"]

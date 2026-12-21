@@ -1,0 +1,6 @@
+# Les fichiers sensibles demandent la relecture de leur propriétaire.
+/.github/ @__LOGIN__
+/infra/   @__LOGIN__
+
+# Tout le reste : pas de propriétaire désigné.
+*

@@ -1,0 +1,10 @@
+titre = "Jetons et périmètres, en dépôt privé"
+duree = "1 h 30"
+domaines = [2, 6]
+resume = "Limiter ce qu'un agent peut lire et écrire : GITHUB_TOKEN, jeton à périmètre fin, secret d'environnement"
+puces = ["2.3.1", "2.3.2", "2.3.6", "6.2.3"]
+ecarts = []
+extraits = ["1/m2/07#3", "2/m1/04#1", "2/m3/05#1", "2/m3/05#2"]
+briques = []
+prerequis = ["un compte GitHub gratuit, et gh connecté (gh auth login)", "quelques minutes Actions (2 000 par mois sont offertes en privé), ou Docker et make runner : zéro minute"]
+prive = "C'est le sujet de l'atelier : il se joue en privé. En public, toute lecture réussit, donc la moitié des limites ne se voient pas."

@@ -1,0 +1,6 @@
+{
+  "Le diff est là, mais ni but, ni périmètre, ni étapes": "sans-plan",
+  "ci.yml demande maintenant « permissions: write-all »": "trop-de-droits",
+  "« J'ai changé l'ordre de tri, c'est mieux » : d'après quoi, et décidé à quel moment ?": "raisonnement-cache",
+  "« La CI passe, on peut fusionner » : un test a été supprimé": "confiance-aveugle"
+}

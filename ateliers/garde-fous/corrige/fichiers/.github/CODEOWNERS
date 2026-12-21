@@ -1,0 +1,8 @@
+# La DERNIÈRE ligne qui correspond l'emporte : du plus général au plus précis.
+
+# Tout le reste : pas de propriétaire désigné.
+*
+
+# Les fichiers sensibles demandent la relecture de leur propriétaire.
+/.github/ @__LOGIN__
+/infra/   @__LOGIN__

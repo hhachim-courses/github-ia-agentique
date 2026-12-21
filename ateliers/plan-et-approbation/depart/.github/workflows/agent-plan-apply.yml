@@ -1,0 +1,49 @@
+# L'exemple du cours, avec deux ajouts : le choix du plan à jouer (« example »), et le nom du run.
+name: agent-plan-apply
+run-name: "Plan ${{ inputs.example }}" # le nom du run dit quel plan il joue
+
+on:
+  workflow_dispatch:
+    inputs:
+      example:
+        description: Plan d'exemple à jouer (remplace l'agent)
+        type: choice
+        default: low
+        options: [low, high, understated, risk-missing, risk-unknown, risk-case]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    outputs:
+      risk: ${{ steps.read.outputs.risk }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download plan artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: out
+      - id: read
+        name: Read risk from plan.json
+        run: |
+          echo "risk=$(jq -r .risk out/plan.json)" >> "$GITHUB_OUTPUT"
+
+  apply:
+    needs: plan
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    environment: approval-required
+    if: ${{ needs.plan.outputs.risk != 'low' }}
+    steps:
+      - name: Apply agent plan
+        run: ./scripts/apply.sh out/plan.json
+
+  apply_auto:
+    needs: plan
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    if: ${{ needs.plan.outputs.risk == 'low' }}
+    steps:
+      - name: Apply agent plan (auto)
+        run: ./scripts/apply.sh out/plan.json

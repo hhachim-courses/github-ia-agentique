@@ -1,0 +1,10 @@
+titre = "Un agent dans la CI, même quand la PR vient d'un inconnu"
+duree = "2 h 45"
+domaines = [2]
+resume = "Copilot CLI dans un workflow : l'assembler, contrôler son travail, lui faire proposer une PR, et le protéger des PR venues d'un fork"
+puces = ["2.3.3", "2.3.4", "2.3.5"]
+ecarts = ["A1", "A7", "C2", "D6", "F1", "F4"]
+extraits = ["1/m3/02#1", "1/m3/04#etapes"]
+briques = ["application", "simulation"]
+prerequis = ["un compte GitHub gratuit, et gh connecté (gh auth login)", "pour les vrais modèles seulement : un accès Copilot et quelques crédits ; sinon, l'atelier se joue avec un faux modèle"]
+prive = "Un fork d'un dépôt public reste public : en privé, l'exercice 4 ne se joue qu'en lecture. GitHub n'y bloque pas pull_request_target par défaut : la panne y est plus facile à écrire."

@@ -1,0 +1,13 @@
+visibilite = "public"
+
+[[variables]]
+nom = "EQUIPE"
+valeur = "tickets"
+
+# La PR d'un agent, aux tests rouges : la matière de l'exercice 4.
+[[branches]]
+nom = "agent/tri-des-tickets"
+dossier = "depart-agent"
+titre = "Trier les tickets par titre"
+corps = "Proposé par un agent (simulé). Je n'ai pas lancé les tests."
+pr = true

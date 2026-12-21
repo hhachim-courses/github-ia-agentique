@@ -1,0 +1,64 @@
+# L'avis d'un agent sur chaque pull request. Un avis ne débloque rien : seule une personne approuve.
+name: Avis
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: avis-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  relire:
+    if: github.event.pull_request.head.repo.full_name == github.repository # jamais pour un fork
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      copilot-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }} # nos scripts et nos profils, pas ceux de la PR
+          persist-credentials: false
+      - name: Lire le diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr diff "$NUMERO" > "$RUNNER_TEMP/entier.diff"
+          { echo "Relis ce diff :"; head -c 60000 "$RUNNER_TEMP/entier.diff"; } > "$RUNNER_TEMP/diff.txt"
+          if (( $(wc -c < "$RUNNER_TEMP/entier.diff") > 60000 )); then
+            printf '\n[Diff trop long, coupé ici. Dis-le dans ton avis.]\n' >> "$RUNNER_TEMP/diff.txt"
+          fi
+      - name: Relire
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          MOTEUR: ${{ vars.MOTEUR }}
+        run: ./scripts/agent.sh relecteur "$RUNNER_TEMP/diff.txt" "$RUNNER_TEMP/avis.md"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: avis
+          path: |
+            ${{ runner.temp }}/avis.md
+            ${{ runner.temp }}/usage-relecteur.json
+
+  publier:
+    needs: relire
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: avis
+      - name: Publier l'avis, sans approuver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.pull_request.number }}
+        run: gh pr review "$NUMERO" --comment --body-file avis.md

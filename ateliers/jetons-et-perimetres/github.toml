@@ -1,0 +1,13 @@
+visibilite = "prive"
+
+# Le second dépôt privé, que l'agent doit lire sans pouvoir y écrire.
+[[annexes]]
+suffixe = "contexte"
+dossier = "depart-contexte"
+
+[[environnements]]
+nom = "contexte"
+
+[[labels]]
+nom = "bilan"
+couleur = "0e8a16"

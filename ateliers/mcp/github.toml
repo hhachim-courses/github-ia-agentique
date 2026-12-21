@@ -1,0 +1,6 @@
+visibilite = "public"
+
+# Ce que le serveur MCP distant de GitHub doit savoir lire, à l'exercice 2.
+[[issues]]
+titre = "Ajouter un filtre par priorité"
+corps = "Voir seulement les tickets de priorité haute. Issue d'exercice : le banc d'essai la lit par le serveur MCP de GitHub."

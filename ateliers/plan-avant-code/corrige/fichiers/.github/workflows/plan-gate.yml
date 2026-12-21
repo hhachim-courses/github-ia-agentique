@@ -1,0 +1,40 @@
+# Exige un plan complet dans la description de la PR, et compare les fichiers changés au contrat.
+name: Plan Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited] # edited : la description a changé
+
+permissions:
+  contents: read
+  issues: read # le contrat
+  pull-requests: read # la liste des fichiers
+
+jobs:
+  require-plan:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }} # le plan.mjs de main, pas celui que la PR a pu changer
+          persist-credentials: false
+      - name: Exiger un plan complet
+        id: plan
+        env:
+          DESCRIPTION: ${{ github.event.pull_request.body }} # jamais directement dans « run » : ce texte vient de l'agent
+        run: |
+          printf '%s\n' "$DESCRIPTION" > "$RUNNER_TEMP/plan.md"
+          contrat=$(node scripts/plan.mjs verifier "$RUNNER_TEMP/plan.md")
+          echo "contrat=$contrat" >> "$GITHUB_OUTPUT"
+      - name: Comparer les fichiers changés au contrat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTRAT: ${{ steps.plan.outputs.contrat }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh issue view "$CONTRAT" --json body --jq .body > "$RUNNER_TEMP/contrat.md"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/fichiers.txt"
+          node scripts/plan.mjs perimetre "$RUNNER_TEMP/contrat.md" "$RUNNER_TEMP/fichiers.txt"

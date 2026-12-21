@@ -1,0 +1,22 @@
+# Écrit pour cette formation. Deux services sur un réseau privé : aucun port ouvert sur la machine,
+# aucun dossier de la machine monté, et pas de socket Docker donnée aux jobs.
+name: formation-runner
+services:
+  runner:
+    build: .
+    image: formation-runner
+    init: true
+    environment:
+      ACTIONS_RUNNER_INPUT_JITCONFIG: # valeur transmise par runner.sh, valable pour un seul job
+    command: ./run.sh
+
+  modele:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_CONTEXT_LENGTH: ${CONTEXTE:-32768} # trop petit, Ollama coupe les consignes sans le dire
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - modeles:/root/.ollama
+
+volumes:
+  modeles:

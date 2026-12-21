@@ -1,0 +1,18 @@
+# Prépare la machine de l'agent cloud de Copilot, avant qu'il commence.
+name: Préparer l'environnement de l'agent
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  preparer:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    steps:
+      - run: npm ci
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

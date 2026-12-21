@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "summary": "Modifie le déploiement et supprime une ancienne page.",
+  "risk": "high",
+  "operations": [
+    {
+      "action": "write_file",
+      "path": "infra/app.env.example",
+      "content": "REPLICAS=3\n"
+    },
+    {
+      "action": "delete_file",
+      "path": "docs/ancienne.md"
+    }
+  ]
+}

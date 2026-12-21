@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "summary": "Ajoute une page de démarrage à la documentation.",
+  "risk": "low",
+  "operations": [
+    {
+      "action": "write_file",
+      "path": "docs/demarrage.md",
+      "content": "# Démarrage\n\nLancer npm ci puis npm test.\n"
+    }
+  ]
+}

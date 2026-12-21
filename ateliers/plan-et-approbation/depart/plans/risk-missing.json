@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "summary": "Un plan où l’agent a oublié le risque.",
+  "operations": [
+    {
+      "action": "write_file",
+      "path": "docs/a.md",
+      "content": "a\n"
+    }
+  ]
+}

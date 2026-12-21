@@ -1,0 +1,10 @@
+titre = "Brancher un serveur MCP, et garder la main"
+duree = "1 h 30"
+domaines = [2]
+resume = "Serveur MCP local et serveur distant de GitHub, registre, liste des serveurs permis"
+puces = ["2.2.1", "2.2.2", "2.2.3", "2.2.4"]
+ecarts = ["D9", "F2", "F5"]
+extraits = ["1/m3/03#1"]
+briques = ["application", "banc"]
+prerequis = ["un compte GitHub gratuit, et gh connecté (gh auth login)", "Node.js 22 ou plus (node --version)", "jq, pour les exercices 2 et 3"]
+prive = "Rien ne change : les jobs comptent dans vos 2 000 minutes gratuites, et le jeton du workflow lit les issues grâce à issues: read."

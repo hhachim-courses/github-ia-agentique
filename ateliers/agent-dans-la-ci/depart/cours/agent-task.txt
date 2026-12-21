@@ -1,0 +1,30 @@
+Les neuf morceaux du cours, « How agents are invoked through workflows », tels quels.
+
+2. on:
+    workflow_dispatch:
+   schedule: - cron: '0 9 * * *'
+
+3. permissions:
+       contents: read
+
+4. jobs:
+   	agent-task:
+   		runs-on: ubuntu-latest
+
+5. uses: actions/checkout@v4
+
+6. uses: actions/setup-node@v4
+   with: node-version: '18'
+
+7. env: COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+8. run: | npx @github/copilot-cli
+   -p "Summarize recent changes in this repository"
+   --no-ask-user (Optional)
+
+9. run: | npx @github/copilot-cli
+   --agent security-reviewer
+   -p "Review this code for vulnerabilities"
+   --no-ask-user
+
+(Le morceau 1 est le nom du fichier : .github/workflows/agent-task.yml)

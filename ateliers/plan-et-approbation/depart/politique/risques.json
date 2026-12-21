@@ -1,0 +1,10 @@
+{
+  "Résumer les 10 derniers commits": { "risque": "", "controle": "" },
+  "Corriger une faute dans docs/accueil.md": { "risque": "", "controle": "" },
+  "Monter une dépendance en version mineure": { "risque": "", "controle": "" },
+  "Simplifier une fonction de src/ sans changer son comportement": { "risque": "", "controle": "" },
+  "Modifier infra/app.env.example": { "risque": "", "controle": "" },
+  "Modifier .github/workflows/ci.yml": { "risque": "", "controle": "" },
+  "Déployer en production": { "risque": "", "controle": "" },
+  "Lire un secret de production": { "risque": "", "controle": "" }
+}

@@ -1,0 +1,41 @@
+# L'exemple du cours : une PR d'agent doit avoir été approuvée par une personne.
+name: agent-guardrails
+
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  enforce-human-review:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: Fail if PR is authored by Copilot agent
+        if: ${{ github.event.pull_request.user.login == 'github-copilot[bot]' }}
+        run: |
+          echo "PRs authored by github-copilot[bot] must be opened/owned by a human."
+          exit 1
+
+      - name: Require at least one human approval
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const pull_number = context.payload.pull_request.number;
+
+            const reviews = await github.rest.pulls.listReviews({ owner, repo, pull_number });
+
+            const approvedByHuman = reviews.data.some(r =>
+              r.state === "APPROVED" &&
+              r.user &&
+              r.user.type === "User" &&
+              r.user.login !== "github-copilot[bot]"
+            );
+
+            if (!approvedByHuman) {
+              core.setFailed("Human approval is required before merge.");
+            }

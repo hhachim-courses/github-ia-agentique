@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "summary": "Un plan où le risque est écrit avec une majuscule.",
+  "risk": "Low",
+  "operations": [
+    {
+      "action": "write_file",
+      "path": "infra/main.tf",
+      "content": "# vide\n"
+    }
+  ]
+}

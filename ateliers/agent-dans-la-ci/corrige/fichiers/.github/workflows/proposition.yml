@@ -1,0 +1,51 @@
+# Un agent écrit la documentation ; un autre job, sans IA, la propose dans une pull request.
+name: Proposition
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  agent: # il lit et il écrit des fichiers, sur une machine jetable : rien ne part sur GitHub
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      copilot-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Écrire la documentation
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODELE: ${{ vars.MODELE || 'auto' }}
+          MOTEUR: ${{ vars.MOTEUR }}
+        run: |
+          ./scripts/avec-modele.sh copilot -p "Documente l'API de src/serveur.js dans docs/api.md." \
+            --agent documentaliste --model "$MODELE" --no-ask-user --allow-tool='write(docs/**)'
+          git add -A
+          git diff --cached --binary > "$RUNNER_TEMP/changement.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changement
+          path: ${{ runner.temp }}/changement.patch
+
+  proposer: # il a les droits, mais aucun agent n'y tourne
+    needs: agent
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: changement
+          path: ${{ runner.temp }}
+      - name: Ouvrir la pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/ouvrir-pr.sh "$RUNNER_TEMP/changement.patch"

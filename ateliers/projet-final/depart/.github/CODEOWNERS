@@ -1,0 +1,4 @@
+# Ce qui règle les agents ou la production demande l'accord de son propriétaire.
+/.github/ @__LOGIN__
+/scripts/ @__LOGIN__
+/rulesets/ @__LOGIN__

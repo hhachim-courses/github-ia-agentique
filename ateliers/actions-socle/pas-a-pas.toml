@@ -1,0 +1,463 @@
+# Le pas à pas de l'atelier actions-socle : chaque geste, pour l'élève qui choisit d'être guidé.
+# Règles : CONTRIBUER.md, « Le pas à pas de l'atelier ». Vérifier : make check, puis make jouer-pas-a-pas A=actions-socle
+# Les gestes « fichier » mènent, à la fin, exactement aux fichiers de corrige/fichiers.
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 1
+but = "le job relire-pr ne tourne plus que pour une PR, et vous avez comparé un run de PR et un run lancé à la main."
+
+[[exercices.gestes]]
+dire = "Lancez le workflow contextes.yml à la main."
+pourquoi = "Sans option, le run part de la branche main."
+commande = "gh workflow run contextes.yml"
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run."
+attendre = "contextes.yml"
+
+[[exercices.gestes]]
+dire = "Listez les runs de ce workflow, et notez le numéro du premier, dans la colonne ID."
+commande = "gh run list --workflow contextes.yml --limit 3"
+voir = "le run du haut est en échec (X), avec workflow_dispatch dans la colonne EVENT : c'est le vôtre."
+
+[[exercices.gestes]]
+dire = "Lisez le journal des steps en échec de ce run."
+commande = "gh run view <numéro> --log-failed"
+ou = { "<numéro>" = "gh run list --workflow contextes.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = "Aucune PR dans cet événement"
+voir = "le job relire-pr dit « Aucune PR dans cet événement ». Il lit github.event.pull_request.number, qui est vide hors d'une PR, sans erreur."
+
+[[exercices.gestes]]
+dire = "Créez la branche ma-ci : tout votre travail de l'atelier s'y fera."
+commande = "git switch -c ma-ci"
+voir = "git répond « Switched to a new branch 'ma-ci' »."
+
+[[exercices.gestes]]
+dire = "Ajoutez une condition au job relire-pr."
+pourquoi = "Un if: posé sur le job le fait sauter quand l'événement n'est pas une PR ; le lancement à la main reste possible, pour le job montrer."
+fichier = ".github/workflows/contextes.yml"
+apres = "  relire-pr:"
+ajouter = '''
+    if: github.event_name == 'pull_request'
+'''
+
+[[exercices.gestes]]
+dire = "Enregistrez ce changement et envoyez la branche sur GitHub."
+pourquoi = "GitHub ne voit que ce qui est commité et poussé."
+commande = '''
+git add -A
+git commit -m "relire-pr ne tourne que pour une PR"
+git push -u origin ma-ci
+'''
+
+[[exercices.gestes]]
+dire = "Ouvrez une PR depuis votre branche."
+pourquoi = "La PR déclenche les deux workflows, avec l'événement pull_request."
+commande = '''gh pr create --title "Fiabiliser la CI" --body "Atelier actions-socle"'''
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run de contextes.yml déclenché par la PR."
+attendre = "contextes.yml"
+
+[[exercices.gestes]]
+dire = "Relancez le workflow à la main, cette fois sur votre branche."
+pourquoi = "L'option --ref choisit la branche ; sans elle, c'est main, qui n'a pas votre correction."
+commande = "gh workflow run contextes.yml --ref ma-ci"
+
+[[exercices.gestes]]
+dire = "Attendez la fin de ce second run."
+attendre = "contextes.yml"
+
+[[exercices.gestes]]
+dire = "Listez les deux runs de votre branche : celui de la PR et celui lancé à la main."
+commande = "gh run list --workflow contextes.yml --branch ma-ci --limit 2"
+voir = "deux runs verts, l'un pull_request, l'autre workflow_dispatch. Notez leurs deux numéros."
+
+[[exercices.gestes]]
+dire = "Lisez les contextes du run de la PR."
+commande = '''gh run view <run de la PR> --log | grep -E "github\.(event_name|ref) \|"'''
+ou = { "<run de la PR>" = "gh run list --workflow contextes.yml --branch ma-ci --event pull_request --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = 'refs/pull/\d+/merge'
+voir = "github.event_name vaut pull_request, et github.ref vaut refs/pull/<numéro>/merge : le code testé est la fusion de votre branche avec main."
+
+[[exercices.gestes]]
+dire = "Lisez les contextes du run lancé à la main, et comparez."
+commande = '''gh run view <run à la main> --log | grep -E "github\.(event_name|ref) \|"'''
+ou = { "<run à la main>" = "gh run list --workflow contextes.yml --branch ma-ci --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = "refs/heads/ma-ci"
+voir = "github.event_name vaut workflow_dispatch, et github.ref vaut refs/heads/ma-ci : la branche seule. Dans ce run, relire-pr est sauté."
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 2
+but = "le job tests dépose junit.xml dans un artefact, même quand un test échoue, et refuse une exécution sans test."
+
+[[exercices.gestes]]
+dire = "Dans ci.yml, remplacez le step qui lance npm test. La première ligne du remplacement est vide."
+pourquoi = "npm run test:ci lance les mêmes tests et écrit en plus junit.xml ; l'id permettra aux steps suivants de savoir si celui-ci a tourné."
+fichier = ".github/workflows/ci.yml"
+remplacer = '''
+      - run: npm test
+'''
+par = '''
+
+      - name: Lancer les tests
+        id: tests
+        run: npm run test:ci
+'''
+
+[[exercices.gestes]]
+dire = "Juste après, ajoutez le step qui dépose le rapport. La première ligne ajoutée est vide."
+pourquoi = "Après un step en échec, les suivants sont sautés : ce if: fait tourner le dépôt dès que les tests ont tourné, verts ou rouges. if-no-files-found: error refuse un artefact vide."
+fichier = ".github/workflows/ci.yml"
+apres = "        run: npm run test:ci"
+ajouter = '''
+
+      - name: Déposer le rapport, même si un test échoue
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultats-tests
+          path: junit.xml
+          if-no-files-found: error
+          retention-days: 7
+'''
+
+[[exercices.gestes]]
+dire = "Entre les deux, ajoutez le step qui compte les tests. La première ligne ajoutée est vide."
+pourquoi = "Sans aucun fichier de test, node --test réussit : c'est un faux vert. Chaque test est une balise <testcase dans junit.xml ; s'il n'y en a aucune, test … -gt 0 fait échouer le job."
+fichier = ".github/workflows/ci.yml"
+apres = "        run: npm run test:ci"
+ajouter = '''
+
+      - name: Compter les tests, et refuser une exécution sans test
+        run: |
+          nombre=$(grep -c '<testcase' junit.xml || true)
+          echo "Tests exécutés : $nombre" >> "$GITHUB_STEP_SUMMARY"
+          test "$nombre" -gt 0
+'''
+
+[[exercices.gestes]]
+dire = "Cassez un test exprès, pour prouver que le rapport est déposé quand c'est rouge."
+pourquoi = "Le test attend maintenant un titre que le code ne produit pas."
+fichier = "test/tickets.test.js"
+remplacer = '''{ id: 4, titre: "Nouveau", priorite: "moyenne" }'''
+par = '''{ id: 4, titre: "Cassé exprès", priorite: "moyenne" }'''
+
+[[exercices.gestes]]
+dire = "Commitez et poussez : la PR relance la CI."
+commande = '''
+git add -A
+git commit -m "CI : rapport de tests en artefact (test cassé exprès)"
+git push
+'''
+voir = "git push envoie le commit sur la branche ma-ci."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run de ci.yml."
+attendre = "ci.yml"
+
+[[exercices.gestes]]
+dire = "Listez les runs de la CI sur votre branche, et notez le numéro du premier."
+commande = "gh run list --workflow ci.yml --branch ma-ci --limit 3"
+voir = "le run du haut est en échec : c'est voulu."
+
+[[exercices.gestes]]
+dire = "Téléchargez l'artefact de ce run rouge, et cherchez-y le test en échec."
+pourquoi = "Le journal explique, l'artefact prouve : c'est un fichier qu'une personne peut garder et relire."
+commande = '''
+rm -rf /tmp/preuve
+gh run download <numéro> -n resultats-tests -D /tmp/preuve
+grep -c "<failure" /tmp/preuve/junit.xml
+'''
+ou = { "<numéro>" = "gh run list --workflow ci.yml --branch ma-ci --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = '^1$'
+voir = "la dernière commande affiche 1 : une balise <failure, celle de votre test cassé."
+
+[[exercices.gestes]]
+dire = "Réparez le test."
+pourquoi = "La preuve est faite : on remet le titre attendu."
+fichier = "test/tickets.test.js"
+remplacer = '''{ id: 4, titre: "Cassé exprès", priorite: "moyenne" }'''
+par = '''{ id: 4, titre: "Nouveau", priorite: "moyenne" }'''
+
+[[exercices.gestes]]
+dire = "Commitez et poussez la réparation."
+commande = '''
+git add -A
+git commit -m "Répare le test"
+git push
+'''
+voir = "git push envoie le commit ; la CI repart."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être vert."
+attendre = "ci.yml"
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 3
+but = "un job bilan dépose bilan.json, avec le résultat du job tests, le nombre de tests et le nombre d'échecs, que le run soit vert ou rouge."
+
+[[exercices.gestes]]
+dire = "Donnez un id au step qui compte, et faites-le tourner même quand un test échoue."
+pourquoi = "L'id sert à nommer la valeur que le step publie. Sans ce if:, un test rouge fait sauter le comptage, et le nombre de tests arriverait vide dans le bilan."
+fichier = ".github/workflows/ci.yml"
+apres = "      - name: Compter les tests, et refuser une exécution sans test"
+ajouter = '''
+        id: compter
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+'''
+
+[[exercices.gestes]]
+dire = "Dans ce step, publiez le nombre de tests."
+pourquoi = "Premier maillon : une ligne nom=valeur ajoutée au fichier que désigne GITHUB_OUTPUT devient steps.compter.outputs.nombre."
+fichier = ".github/workflows/ci.yml"
+apres = "          nombre=$(grep -c '<testcase' junit.xml || true)"
+ajouter = '''
+          echo "nombre=$nombre" >> "$GITHUB_OUTPUT"
+'''
+
+[[exercices.gestes]]
+dire = "Déclarez cette valeur comme output du job tests."
+pourquoi = "Deuxième maillon : un autre job ne lit que les outputs déclarés sur le job. S'il manque, la valeur est vide, sans aucune erreur."
+fichier = ".github/workflows/ci.yml"
+apres = "    timeout-minutes: 10"
+ajouter = '''
+    outputs:
+      nombre: ${{ steps.compter.outputs.nombre }}
+'''
+
+[[exercices.gestes]]
+dire = "Sous le job tests, ajoutez le job bilan. La première ligne ajoutée est vide."
+pourquoi = "Troisième maillon : needs donne accès au résultat et à l'output de tests. Le fichier junit.xml arrive par l'artefact, car chaque job tourne sur une machine neuve. grep -c rend le code 1 quand il compte 0, d'où || true."
+fichier = ".github/workflows/ci.yml"
+apres = "          retention-days: 7"
+ajouter = '''
+
+  bilan:
+    needs: [tests]
+    if: ${{ !cancelled() }}
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: resultats-tests
+      - name: Écrire le bilan
+        env:
+          RESULTAT: ${{ needs.tests.result }}
+          NOMBRE: ${{ needs.tests.outputs.nombre }}
+        run: |
+          echecs=$(grep -c '<failure' junit.xml || true)
+          jq -n --arg resultat "$RESULTAT" --argjson tests "$NOMBRE" --argjson echecs "$echecs" \
+            '{$resultat, $tests, $echecs}' | tee bilan.json
+'''
+
+[[exercices.gestes]]
+dire = "À la fin du job bilan, déposez bilan.json dans un artefact nommé bilan."
+pourquoi = "Le bilan est un fichier : il se garde et se télécharge comme le rapport de tests."
+fichier = ".github/workflows/ci.yml"
+apres = "            '{$resultat, $tests, $echecs}' | tee bilan.json"
+ajouter = '''
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bilan
+          path: bilan.json
+          retention-days: 7
+'''
+
+[[exercices.gestes]]
+dire = "Commitez et poussez."
+commande = '''
+git add -A
+git commit -m "CI : un job bilan"
+git push
+'''
+voir = "git push envoie le commit ; la CI repart."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être vert."
+attendre = "ci.yml"
+
+[[exercices.gestes]]
+dire = "Téléchargez le bilan du run vert et lisez-le."
+commande = '''
+rm -rf /tmp/bilan-vert
+gh run download <numéro> -n bilan -D /tmp/bilan-vert
+jq -c . /tmp/bilan-vert/bilan.json
+'''
+ou = { "<numéro>" = "gh run list --workflow ci.yml --branch ma-ci --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = '"resultat":"success","tests":12,"echecs":0'
+voir = "le résultat est success, avec 12 tests et 0 échec."
+
+[[exercices.gestes]]
+dire = "Cassez de nouveau le test, pour lire le bilan d'un run rouge."
+pourquoi = "Un bilan qui n'est juste que quand tout va bien ne sert à rien : c'est le cas rouge qu'il faut essayer."
+fichier = "test/tickets.test.js"
+remplacer = '''{ id: 4, titre: "Nouveau", priorite: "moyenne" }'''
+par = '''{ id: 4, titre: "Cassé exprès", priorite: "moyenne" }'''
+
+[[exercices.gestes]]
+dire = "Commitez et poussez."
+commande = '''
+git add -A
+git commit -m "Test cassé exprès, pour lire le bilan rouge"
+git push
+'''
+voir = "git push envoie le commit ; la CI repart."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être rouge."
+attendre = "ci.yml"
+
+[[exercices.gestes]]
+dire = "Téléchargez le bilan du run rouge et lisez-le."
+commande = '''
+rm -rf /tmp/bilan-rouge
+gh run download <numéro> -n bilan -D /tmp/bilan-rouge
+jq -c . /tmp/bilan-rouge/bilan.json
+'''
+ou = { "<numéro>" = "gh run list --workflow ci.yml --branch ma-ci --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = '"resultat":"failure","tests":12,"echecs":1'
+voir = "le résultat est failure, avec 12 tests et 1 échec : le job rouge a quand même transmis son output."
+
+[[exercices.gestes]]
+dire = "Réparez le test."
+pourquoi = "Les deux cas sont essayés : on remet le titre attendu."
+fichier = "test/tickets.test.js"
+remplacer = '''{ id: 4, titre: "Cassé exprès", priorite: "moyenne" }'''
+par = '''{ id: 4, titre: "Nouveau", priorite: "moyenne" }'''
+
+[[exercices.gestes]]
+dire = "Commitez et poussez la réparation."
+commande = '''
+git add -A
+git commit -m "Répare le test"
+git push
+'''
+voir = "git push envoie le commit ; la CI repart."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être vert."
+attendre = "ci.yml"
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 4
+but = "la branche main exige ci-requise, votre PR est fusionnée, et la PR de l'agent, aux tests rouges, est bloquée."
+
+[[exercices.gestes]]
+dire = "Rendez ci-requise obligatoire avant toute fusion dans main."
+pourquoi = "Le ruleset est décrit dans rulesets/ci-requise.json ; gh remplace {owner} et {repo} par votre dépôt."
+commande = "gh api -X POST repos/{owner}/{repo}/rulesets --input rulesets/ci-requise.json --jq .name"
+voir = "la commande affiche le nom du ruleset créé."
+
+[[exercices.gestes]]
+dire = "Listez les PR ouvertes, et notez le numéro de celle de l'agent."
+commande = "gh pr list"
+voir = "deux PR : la vôtre, « Fiabiliser la CI », et celle de l'agent, « Trier les tickets par titre »."
+
+[[exercices.gestes]]
+dire = "Regardez les contrôles de la PR de l'agent."
+commande = "gh pr checks <numéro de la PR de l'agent>"
+ou = { "<numéro de la PR de l'agent>" = "gh pr list --head agent/tri-des-tickets --json number --jq '.[0].number'" }
+echec = true
+attendu = 'ci-requise\s+skipping'
+voir = "tests est fail, et ci-requise est skipping : sauté, parce que le job dont il dépend a échoué."
+
+[[exercices.gestes]]
+dire = "Demandez à GitHub si cette PR peut être fusionnée. Ne la fusionnez pas."
+commande = "gh pr view <numéro de la PR de l'agent> --json mergeable,mergeStateStatus"
+ou = { "<numéro de la PR de l'agent>" = "gh pr list --head agent/tri-des-tickets --json number --jq '.[0].number'" }
+attendu = "UNSTABLE"
+voir = "mergeStateStatus vaut UNSTABLE : un contrôle est rouge, mais aucun contrôle requis ne l'est. Un job sauté compte comme réussi, donc ci-requise passe."
+
+[[exercices.gestes]]
+dire = "Dans ci.yml, faites tourner ci-requise dans tous les cas."
+pourquoi = "always() empêche le job d'être sauté quand tests échoue. Seul, il rendrait le job vert dans tous les cas : le geste suivant le fait juger."
+fichier = ".github/workflows/ci.yml"
+remplacer = '''
+  ci-requise: # le seul contrôle qu'une règle de branche exigera
+    needs: [tests]
+'''
+par = '''
+  ci-requise: # le seul contrôle qu'une règle de branche exigera
+    needs: [tests]
+    if: ${{ always() }} # sans cette ligne, le job est sauté quand « tests » échoue, et un job sauté passe
+'''
+
+[[exercices.gestes]]
+dire = "Faites-lui juger le résultat du job tests."
+pourquoi = "Le job échoue maintenant dès que tests n'a pas réussi : c'est lui qui ferme la porte."
+fichier = ".github/workflows/ci.yml"
+remplacer = '''
+      - run: echo "Tout est vert"
+'''
+par = '''
+      - name: Tout doit avoir réussi
+        env:
+          RESULTAT: ${{ needs.tests.result }}
+        run: test "$RESULTAT" = "success"
+'''
+
+[[exercices.gestes]]
+dire = "Commitez et poussez."
+commande = '''
+git add -A
+git commit -m "ci-requise tourne toujours et juge le résultat des tests"
+git push
+'''
+voir = "git push envoie le commit ; la CI repart."
+
+[[exercices.gestes]]
+dire = "Attendez la fin de la CI de votre PR."
+pourquoi = "Trop tôt, gh pr merge refuse et propose --admin : ce serait contourner la porte que vous venez de poser."
+attendre = "ci.yml"
+
+[[exercices.gestes]]
+dire = "Regardez les contrôles de votre PR."
+commande = "gh pr checks <votre numéro>"
+ou = { "<votre numéro>" = "gh pr list --head ma-ci --json number --jq '.[0].number'" }
+attendu = 'ci-requise\s+pass'
+voir = "tous les contrôles sont en pass ; relire-pr et ci-requise en font partie."
+
+[[exercices.gestes]]
+dire = "Fusionnez votre PR."
+commande = "gh pr merge <votre numéro> --squash"
+ou = { "<votre numéro>" = "gh pr list --head ma-ci --json number --jq '.[0].number'" }
+voir = "gh annonce la fusion : main contient maintenant votre CI."
+
+[[exercices.gestes]]
+dire = "Mettez la PR de l'agent à jour avec main."
+pourquoi = "Sa dernière CI date d'avant votre correction : la PR ne change pas toute seule."
+commande = "gh pr update-branch <numéro de la PR de l'agent>"
+ou = { "<numéro de la PR de l'agent>" = "gh pr list --head agent/tri-des-tickets --json number --jq '.[0].number'" }
+
+[[exercices.gestes]]
+dire = "Attendez la fin de la CI de la PR de l'agent."
+attendre = "ci.yml"
+
+[[exercices.gestes]]
+dire = "Regardez de nouveau les contrôles de la PR de l'agent."
+commande = "gh pr checks <numéro de la PR de l'agent>"
+ou = { "<numéro de la PR de l'agent>" = "gh pr list --head agent/tri-des-tickets --json number --jq '.[0].number'" }
+echec = true
+attendu = 'ci-requise\s+fail'
+voir = "ci-requise est maintenant fail : il a tourné, et il a jugé."
+
+[[exercices.gestes]]
+dire = "Redemandez à GitHub si cette PR peut être fusionnée."
+commande = "gh pr view <numéro de la PR de l'agent> --json mergeStateStatus"
+ou = { "<numéro de la PR de l'agent>" = "gh pr list --head agent/tri-des-tickets --json number --jq '.[0].number'" }
+attendu = "BLOCKED"
+voir = "mergeStateStatus vaut BLOCKED : la fusion est refusée. En dépôt privé avec l'offre gratuite, le ruleset est refusé et rien ne bloque."
+
+[[exercices.gestes]]
+dire = "Revenez sur main et récupérez la fusion."
+commande = '''
+git switch main
+git pull
+'''
+voir = "votre copie locale de main contient la CI corrigée."

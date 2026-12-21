@@ -1,0 +1,39 @@
+# Joue le rôle d'un agent : il crée une branche et ouvre une PR, sous l'identité github-actions[bot].
+name: Agent simulé
+
+on:
+  workflow_dispatch:
+    inputs:
+      zone:
+        description: Ce que l'agent modifie
+        type: choice
+        default: docs
+        options: [docs, infra]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  proposer:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Modifier un fichier et ouvrir une PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZONE: ${{ inputs.zone }}
+        run: |
+          if [[ "$ZONE" == infra ]]; then
+            echo "REPLICAS=4" > infra/app.env.example
+          else
+            echo "Version relue par un agent." >> docs/accueil.md
+          fi
+          branche="agent/$ZONE-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branche"
+          git commit -am "Agent : modifie $ZONE"
+          git push -u origin "$branche"
+          gh pr create --base main --head "$branche" --title "Agent : modifie $ZONE" --body "PR ouverte par un agent simulé."

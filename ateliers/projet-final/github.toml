@@ -1,0 +1,20 @@
+visibilite = "public"
+actions_creent_des_pr = true # ouvrir-pr.sh ouvre la pull request avec le jeton du workflow
+
+# « question » existe déjà : GitHub le crée dans tout nouveau dépôt.
+[[labels]]
+nom = "agent"
+couleur = "5319e7"
+[[labels]]
+nom = "fonctionnalite"
+couleur = "0e8a16"
+[[labels]]
+nom = "anomalie"
+couleur = "b60205"
+[[issues]]
+titre = "Filtrer les tickets par priorité"
+corps = "Dans /api/tickets, je voudrais ne recevoir que les tickets d'une priorité : `/api/tickets?priorite=haute`. Sans ce paramètre, rien ne change."
+
+[[issues]]
+titre = "Comment changer le port du serveur ?"
+corps = "Je lance l'application sur une machine où le port 3000 est déjà pris. Comment faire ?"

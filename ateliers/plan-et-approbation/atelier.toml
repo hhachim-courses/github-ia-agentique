@@ -1,0 +1,10 @@
+titre = "Du plan à l'action, avec une approbation"
+duree = "1 h 30"
+domaines = [1, 6]
+resume = "Classer le risque, valider un plan d'agent, n'exécuter le haut risque qu'après l'accord d'une personne"
+puces = ["1.2.3", "1.2.4", "1.3.1", "6.1.1", "6.1.2", "6.2.1", "6.2.4"]
+ecarts = ["D1", "E4"]
+extraits = ["1/m2/06#1", "2/m3/02#1", "2/m1/07#3", "2/m3/04#1", "2/m3/04#2"]
+briques = []
+prerequis = ["un compte GitHub gratuit, et gh connecté (gh auth login)"]
+prive = "GitHub réserve les relecteurs d'environnement à l'offre Enterprise. Le corrigé donne une variante : l'approbation devient le lancement d'un second workflow, avec l'empreinte du plan."

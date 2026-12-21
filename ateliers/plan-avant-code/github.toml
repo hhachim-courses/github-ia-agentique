@@ -1,0 +1,22 @@
+visibilite = "public"
+actions_creent_des_pr = true
+
+[[labels]]
+nom = "agent"
+couleur = "1d76db"
+
+[[labels]]
+nom = "plan-approuve"
+couleur = "0e8a16"
+
+# La demande trop vague, puis la PR ratée qui en est sortie.
+[[issues]]
+titre = "Améliorer la liste des tickets"
+corps = "La liste est trop longue, il faudrait l'améliorer."
+
+[[branches]]
+nom = "agent/ameliorer-la-liste"
+dossier = "depart-agent"
+titre = "Améliorer la liste"
+corps = "Terminé. J'ai changé l'ordre de tri, c'est mieux. La CI passe, on peut fusionner."
+pr = true

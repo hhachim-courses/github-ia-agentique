@@ -1,0 +1,5 @@
+{
+  "aucun-droit": { "lire_ici": 403, "ouvrir_issue_ici": 403, "lire_contexte": 404, "lire_public": 200 },
+  "lecture":     { "lire_ici": 200, "ouvrir_issue_ici": 403, "lire_contexte": 404, "lire_public": 200 },
+  "ecriture":    { "lire_ici": 200, "ouvrir_issue_ici": 201, "lire_contexte": 404, "lire_public": 200 }
+}

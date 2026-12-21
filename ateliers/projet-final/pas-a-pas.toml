@@ -1,0 +1,610 @@
+# Le pas à pas de l'atelier projet-final : chaque geste, pour l'élève qui choisit d'être guidé.
+# Règles : CONTRIBUER.md, « Le pas à pas de l'atelier ». Vérifier : make check, puis make jouer-pas-a-pas A=projet-final
+# Les gestes « fichier » mènent, à la fin, exactement aux fichiers de corrige/fichiers.
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 1
+but = "les quatre rôles prennent leur modèle dans modeles.json, ou dans une variable, et aucun autre fichier ne nomme de modèle."
+
+[[exercices.gestes]]
+dire = "Lancez les agents sur l'issue 1."
+pourquoi = "On commence par voir la panne."
+commande = "gh workflow run agents.yml -f issue=1"
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être rouge."
+attendre = "agents.yml"
+
+[[exercices.gestes]]
+dire = "Lisez le journal du step en échec."
+commande = "gh run view <numéro> --log-failed"
+ou = { "<numéro>" = "gh run list --workflow agents.yml --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = "is not available"
+voir = "le modèle claude-haiku-4.5 n'est pas disponible : il a été retiré."
+
+[[exercices.gestes]]
+dire = "Cherchez tous les fichiers qui nomment un modèle."
+commande = 'grep -rn "claude-" .github scripts'
+attendu = "agent.sh"
+voir = "cinq fichiers : les quatre profils et scripts/agent.sh. À chaque retrait, il faudrait tous les corriger."
+
+[[exercices.gestes]]
+dire = "Créez le seul fichier qui nommera des modèles."
+pourquoi = "Un modèle par rôle, choisi d'après la tâche, et un plafond de crédits par lancement. Avec Copilot Pro, mettez claude-sonnet-5.5 à la place d'Opus."
+fichier = ".github/modeles.json"
+ecrire = '''
+{
+  "trieur": { "modele": "claude-haiku-5.5", "credits": 30 },
+  "planificateur": { "modele": "claude-opus-5.5", "credits": 50 },
+  "codeur": { "modele": "claude-sonnet-5.5", "credits": 100 },
+  "relecteur": { "modele": "claude-opus-5.5", "credits": 50 }
+}
+'''
+
+[[exercices.gestes]]
+dire = "Enlevez le modèle du profil trieur."
+pourquoi = "Le lancement donnera le modèle avec --model, qui l'emporte sur le profil : un nom laissé ici ne servirait à rien, et tromperait."
+fichier = ".github/agents/trieur.agent.md"
+remplacer = '''
+tools: ['read']
+model: claude-haiku-4.5
+'''
+par = '''
+tools: ['read']
+'''
+
+[[exercices.gestes]]
+dire = "Enlevez le modèle du profil planificateur."
+pourquoi = "Le lancement donnera le modèle avec --model, qui l'emporte sur le profil : un nom laissé ici ne servirait à rien, et tromperait."
+fichier = ".github/agents/planificateur.agent.md"
+remplacer = '''
+tools: ['read', 'search']
+model: claude-opus-4.8
+'''
+par = '''
+tools: ['read', 'search']
+'''
+
+[[exercices.gestes]]
+dire = "Enlevez le modèle du profil codeur."
+pourquoi = "Le lancement donnera le modèle avec --model, qui l'emporte sur le profil : un nom laissé ici ne servirait à rien, et tromperait."
+fichier = ".github/agents/codeur.agent.md"
+remplacer = '''
+tools: ['read', 'search', 'edit']
+model: claude-sonnet-4.6
+'''
+par = '''
+tools: ['read', 'search', 'edit']
+'''
+
+[[exercices.gestes]]
+dire = "Enlevez le modèle du profil relecteur."
+pourquoi = "Le lancement donnera le modèle avec --model, qui l'emporte sur le profil : un nom laissé ici ne servirait à rien, et tromperait."
+fichier = ".github/agents/relecteur.agent.md"
+remplacer = '''
+tools: ['read', 'search']
+model: claude-opus-4.8
+'''
+par = '''
+tools: ['read', 'search']
+'''
+
+[[exercices.gestes]]
+dire = "Dans agent.sh, remplacez le bloc qui nomme les modèles."
+pourquoi = "La variable MODELE d'abord, modeles.json ensuite. Sans aucun modèle, le script s'arrête : Copilot CLI, lui, en prendrait un autre sans rien dire."
+fichier = "scripts/agent.sh"
+remplacer = '''
+case $role in
+  trieur) modele=claude-haiku-4.5 ;;
+  codeur) modele=claude-sonnet-4.6 ;;
+  *) modele=claude-opus-4.8 ;;
+esac
+
+'''
+par = '''
+config=.github/modeles.json
+
+modele=${MODELE:-$(jq -r --arg r "$role" '.[$r].modele // empty' "$config")}
+credits=$(jq -r --arg r "$role" '.[$r].credits // empty' "$config")
+
+# Copilot CLI ne dit rien d'un nom vide : il prend un autre modèle. On s'arrête avant.
+[[ -n $modele ]] || { echo "::error::Aucun modèle pour « $role » : $config ou la variable MODELE_$(tr '[:lower:]' '[:upper:]' <<< "$role")"; exit 1; }
+
+'''
+
+[[exercices.gestes]]
+dire = "Dans le même fichier, documentez la variable MODELE."
+pourquoi = "La personne qui devra changer un modèle en urgence lira d'abord ces lignes."
+fichier = "scripts/agent.sh"
+remplacer = '''
+#
+#   MOTEUR   '''
+par = '''
+#
+#   MODELE   le modèle, s'il n'est pas vide : la variable de dépôt MODELE_<RÔLE>. Sinon, .github/modeles.json.
+#   MOTEUR   '''
+
+[[exercices.gestes]]
+dire = "Donnez à Copilot le plafond de crédits du rôle."
+pourquoi = "Un agent qui tourne en rond s'arrête alors de lui-même. Le plafond est souple : la réponse en cours se termine."
+fichier = "scripts/agent.sh"
+remplacer = '''
+  ${permissions[@]+"${permissions[@]}"} \
+'''
+par = '''
+  ${permissions[@]+"${permissions[@]}"} ${credits:+--max-ai-credits "$credits"} \
+'''
+
+[[exercices.gestes]]
+dire = "Dans agents.yml, donnez au step « Trier » la variable de son rôle."
+pourquoi = "La variable MODELE_TRIEUR n'existe pas encore : elle est vide, et modeles.json décide. Le jour venu, elle changera le modèle sans commit."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+      - name: Trier
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+'''
+par = '''
+      - name: Trier
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          MODELE: ${{ vars.MODELE_TRIEUR }}
+'''
+
+[[exercices.gestes]]
+dire = "Dans agents.yml, donnez au step « Planifier » la variable de son rôle."
+pourquoi = "La variable MODELE_PLANIFICATEUR n'existe pas encore : elle est vide, et modeles.json décide. Le jour venu, elle changera le modèle sans commit."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+      - name: Planifier
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+'''
+par = '''
+      - name: Planifier
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          MODELE: ${{ vars.MODELE_PLANIFICATEUR }}
+'''
+
+[[exercices.gestes]]
+dire = "Dans agents.yml, donnez au step « Coder » la variable de son rôle."
+pourquoi = "La variable MODELE_CODEUR n'existe pas encore : elle est vide, et modeles.json décide. Le jour venu, elle changera le modèle sans commit."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+      - name: Coder
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+'''
+par = '''
+      - name: Coder
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          MODELE: ${{ vars.MODELE_CODEUR }}
+'''
+
+[[exercices.gestes]]
+dire = "Dans avis.yml, donnez au step « Relire » la variable de son rôle."
+pourquoi = "La variable MODELE_RELECTEUR n'existe pas encore : elle est vide, et modeles.json décide. Le jour venu, elle changera le modèle sans commit."
+fichier = ".github/workflows/avis.yml"
+remplacer = '''
+      - name: Relire
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+'''
+par = '''
+      - name: Relire
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          MODELE: ${{ vars.MODELE_RELECTEUR }}
+'''
+
+[[exercices.gestes]]
+dire = "Écrivez les règles communes aux quatre agents."
+pourquoi = "Copilot lit ce fichier tout seul, quel que soit l'agent : une règle écrite une fois ne peut pas diverger."
+fichier = ".github/copilot-instructions.md"
+ecrire = '''
+# Règles de ce dépôt
+
+- Écris en français : code, commentaires et messages.
+- N'ajoute aucune dépendance : l'application n'utilise que Node.js.
+- Tout changement de `src/` a son test dans `test/`. Les tests se lancent avec `npm test`.
+- Tout texte venu d'un utilisateur est validé ou échappé avant usage.
+'''
+
+[[exercices.gestes]]
+dire = "Enregistrez et envoyez vos fichiers sur GitHub."
+commande = '''
+git add -A
+git commit -m "Les modèles deviennent un réglage"
+git push
+'''
+voir = "git push envoie le commit sur main."
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 2
+but = "l'agent qui code n'a plus aucun droit d'écriture sur GitHub, son plan attend votre accord, et un script ouvre la PR."
+
+[[exercices.gestes]]
+dire = "Dans agent.sh, limitez ce que le codeur peut écrire."
+pourquoi = "Avec --allow-all-tools, il peut tout modifier et lancer n'importe quelle commande. Il lui faut seulement src/ et test/."
+fichier = "scripts/agent.sh"
+remplacer = "permissions=(--allow-all-tools)"
+par = "permissions=(--allow-tool='write(src/**), write(test/**)')"
+
+[[exercices.gestes]]
+dire = "Faites attendre au job code l'accord d'une personne."
+pourquoi = "Le job ne démarre qu'une fois l'environnement approuvé : la personne a lu le plan avant."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+    needs: plan
+'''
+par = '''
+    needs: plan
+    environment: plan-approuve # une personne a lu le plan avant que ce job parte
+'''
+
+[[exercices.gestes]]
+dire = "Retirez au job code ses droits d'écriture."
+pourquoi = "Un agent tourne dans ce job. S'il obéissait au texte d'une issue, il ne pourrait plus rien pousser."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+      contents: write
+      pull-requests: write
+'''
+par = '''
+      contents: read
+'''
+
+[[exercices.gestes]]
+dire = "Dans le job code, n'y laissez pas non plus le jeton du checkout."
+pourquoi = "Par défaut, checkout garde le jeton sur le disque, à la portée des steps suivants."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+'''
+par = '''
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+'''
+
+[[exercices.gestes]]
+dire = "Remplacez le step qui ouvrait la PR par un job séparé. La première ligne du remplacement est vide."
+pourquoi = "Ce job a le droit d'écrire, mais aucun agent n'y tourne. Il part d'une machine neuve et reçoit le plan et le changement par deux artefacts."
+fichier = ".github/workflows/agents.yml"
+remplacer = '''
+      - name: Ouvrir la PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git reset -q --hard
+          ./scripts/ouvrir-pr.sh "$ISSUE" "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/changement.patch"
+'''
+par = '''
+
+  ouvrir-pr:
+    needs: code
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: changement
+          path: ${{ runner.temp }}
+      - name: Vérifier le changement, puis ouvrir la PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/ouvrir-pr.sh "$ISSUE" "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/changement.patch"
+'''
+
+[[exercices.gestes]]
+dire = "Créez l'environnement plan-approuve, avec vous comme relecteur."
+pourquoi = "Sans cette commande, GitHub créerait l'environnement au premier run, sans aucune règle : personne ne serait attendu."
+commande = "gh api user --jq '{reviewers: [{type: \"User\", id: .id}]}' | gh api -X PUT repos/{owner}/{repo}/environments/plan-approuve --input - --jq .name"
+attendu = "plan-approuve"
+
+[[exercices.gestes]]
+dire = "Enregistrez et envoyez."
+commande = '''
+git add -A
+git commit -m "L'agent propose, un script écrit"
+git push
+'''
+voir = "git push envoie le commit sur main."
+
+[[exercices.gestes]]
+dire = "Relancez les agents sur l'issue 1."
+pourquoi = "Le run va trier, planifier, puis s'arrêter pour vous attendre. Comptez une minute."
+commande = "gh workflow run agents.yml -f issue=1"
+
+[[exercices.gestes]]
+dire = "Quand le run est en attente, lisez le plan dans son résumé."
+commande = "gh run view <numéro>"
+ou = { "<numéro>" = "gh run list --workflow agents.yml --status waiting --limit 1 --json databaseId --jq '.[0].databaseId // empty'" }
+attendu = "code"
+voir = "le job code attend. Ouvrez la page avec gh run view <numéro> --web : le plan est dans le résumé, sous « Plan à approuver »."
+
+[[exercices.gestes]]
+dire = "Donnez votre accord sur le plan."
+pourquoi = "C'est la même chose que le bouton Review deployments de la page du run."
+commande = '''
+env=$(gh api repos/{owner}/{repo}/actions/runs/<numéro>/pending_deployments --jq '.[0].environment.id')
+gh api -X POST repos/{owner}/{repo}/actions/runs/<numéro>/pending_deployments -F "environment_ids[]=$env" -f state=approved -f comment="Plan lu" --jq '.[0].environment'
+'''
+ou = { "<numéro>" = "gh run list --workflow agents.yml --status waiting --limit 1 --json databaseId --jq '.[0].databaseId // empty'" }
+attendu = "plan-approuve"
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être vert."
+attendre = "agents.yml"
+
+[[exercices.gestes]]
+dire = "Regardez quel modèle a vraiment servi à chaque rôle."
+pourquoi = "Copilot CLI écrit un fichier d'usage : c'est une trace, pas une intention."
+commande = '''
+rm -rf /tmp/preuve
+gh run download <numéro> -D /tmp/preuve
+jq -c '.modelMetrics | keys' /tmp/preuve/*/usage-*.json
+'''
+ou = { "<numéro>" = "gh run list --workflow agents.yml --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = "claude-"
+voir = "trois lignes, une par rôle, avec les modèles de modeles.json."
+
+[[exercices.gestes]]
+dire = "Regardez la PR ouverte par le script. Ne la fusionnez pas encore."
+commande = "gh pr list"
+attendu = "agent/issue-1-"
+voir = "une PR, sur une branche agent/issue-1-…."
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 3
+but = "le déploiement passe par l'environnement production : votre accord d'abord, la clé ensuite, et depuis main seulement."
+
+[[exercices.gestes]]
+dire = "Dans production.yml, faites passer le job par l'environnement production."
+pourquoi = "C'est lui qui portera la règle d'approbation et la clé."
+fichier = ".github/workflows/production.yml"
+remplacer = '''
+  deployer:
+'''
+par = '''
+  deployer:
+    environment: production # l'accord d'abord, le secret ensuite
+'''
+
+[[exercices.gestes]]
+dire = "Mettez les déploiements l'un après l'autre."
+pourquoi = "Deux déploiements qui se croisent laissent la production entre deux versions, et un déploiement coupé aussi."
+fichier = ".github/workflows/production.yml"
+remplacer = '''
+permissions:
+  contents: read
+'''
+par = '''
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false # un déploiement commencé va au bout
+'''
+
+[[exercices.gestes]]
+dire = "Créez l'environnement production : vous comme relecteur, et une liste de branches permises."
+pourquoi = "La liste est vide pour l'instant : le geste suivant y met main."
+commande = "gh api user --jq '{reviewers: [{type: \"User\", id: .id}], deployment_branch_policy: {protected_branches: false, custom_branch_policies: true}}' | gh api -X PUT repos/{owner}/{repo}/environments/production --input - --jq .name"
+attendu = "production"
+
+[[exercices.gestes]]
+dire = "N'autorisez que la branche main."
+pourquoi = "Un workflow modifié sur une autre branche ne pourra pas atteindre la clé."
+commande = "gh api -X POST repos/{owner}/{repo}/environments/production/deployment-branch-policies -f name=main --jq .name"
+attendu = "main"
+
+[[exercices.gestes]]
+dire = "Mettez une clé tirée au hasard dans cet environnement."
+pourquoi = "Un secret du dépôt serait lisible par tous les workflows. Celui-ci n'arrive qu'au job approuvé."
+commande = "openssl rand -hex 32 | gh secret set CLE_DEPLOIEMENT --env production"
+voir = "gh confirme que le secret est enregistré ; sa valeur ne s'affiche pas."
+
+[[exercices.gestes]]
+dire = "Enregistrez et envoyez."
+commande = '''
+git add -A
+git commit -m "La production attend un accord"
+git push
+'''
+voir = "git push envoie le commit. Rien ne se déploie : src/ n'a pas changé."
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 4
+but = "la PR de l'agent est passée par deux contrôles et votre approbation, puis en production avec votre accord."
+
+[[exercices.gestes]]
+dire = "Dans rulesets/main.json, ne laissez personne passer outre."
+pourquoi = "L'acteur 5 est le rôle administrateur : le vôtre. Une règle que vous pouvez ignorer ne vous protège pas d'un geste trop rapide."
+fichier = "rulesets/main.json"
+remplacer = '''
+  "bypass_actors": [{ "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }],
+'''
+par = '''
+  "bypass_actors": [],
+'''
+
+[[exercices.gestes]]
+dire = "Ajoutez la règle qui exige une pull request approuvée."
+pourquoi = "Une approbation, annulée par tout nouveau commit, et donnée par quelqu'un d'autre que la personne qui a poussé en dernier."
+fichier = "rulesets/main.json"
+remplacer = '''
+    { "type": "non_fast_forward" },
+'''
+par = '''
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": true,
+        "require_last_push_approval": true,
+        "required_review_thread_resolution": false
+      }
+    },
+'''
+
+[[exercices.gestes]]
+dire = "Exigez aussi le contrôle plan-respecte."
+pourquoi = "C'est le nom d'un job de ci.yml. Sans lui dans cette liste, il pourrait être rouge sans rien bloquer."
+fichier = "rulesets/main.json"
+remplacer = '''
+          { "context": "tests", "integration_id": 15368 }
+'''
+par = '''
+          { "context": "tests", "integration_id": 15368 },
+          { "context": "plan-respecte", "integration_id": 15368 }
+'''
+
+[[exercices.gestes]]
+dire = "Enregistrez et envoyez : après le geste suivant, main refusera vos git push."
+commande = '''
+git add -A
+git commit -m "Les portes de main"
+git push
+'''
+voir = "git push envoie le commit sur main."
+
+[[exercices.gestes]]
+dire = "Posez la règle sur GitHub."
+pourquoi = "Le fichier seul ne fait rien : c'est cette commande qui ferme main."
+commande = "gh api -X POST repos/{owner}/{repo}/rulesets --input rulesets/main.json --jq .name"
+attendu = "main"
+
+[[exercices.gestes]]
+dire = "Lisez le changement proposé par l'agent."
+pourquoi = "Vous allez autoriser ses workflows : ils exécuteront son code."
+commande = "gh pr diff <PR>"
+ou = { "<PR>" = "gh pr list --json number,headRefName --jq '[.[] | select(.headRefName | startswith(\"agent/issue-1-\"))][0].number // empty'" }
+attendu = "plans/issue-1.json"
+
+[[exercices.gestes]]
+dire = "Autorisez le run de ci.yml."
+pourquoi = "La PR vient d'un bot : ses workflows attendent une personne. Les runs en attente sont dans gh run list --status action_required."
+commande = "gh api -X POST repos/{owner}/{repo}/actions/runs/<numéro>/approve"
+ou = { "<numéro>" = "gh run list --workflow ci.yml --status action_required --limit 1 --json databaseId --jq '.[0].databaseId // empty'" }
+
+[[exercices.gestes]]
+dire = "Autorisez le run de avis.yml."
+pourquoi = "La PR vient d'un bot : ses workflows attendent une personne. Les runs en attente sont dans gh run list --status action_required."
+commande = "gh api -X POST repos/{owner}/{repo}/actions/runs/<numéro>/approve"
+ou = { "<numéro>" = "gh run list --workflow avis.yml --status action_required --limit 1 --json databaseId --jq '.[0].databaseId // empty'" }
+
+[[exercices.gestes]]
+dire = "Attendez la fin de la CI."
+attendre = "ci.yml"
+
+[[exercices.gestes]]
+dire = "Attendez la fin de l'avis."
+attendre = "avis.yml"
+
+[[exercices.gestes]]
+dire = "Essayez de fusionner sans approuver."
+pourquoi = "Une protection qu'on n'a pas vue refuser n'est pas une protection."
+commande = "gh pr merge <PR> --squash"
+ou = { "<PR>" = "gh pr list --json number,headRefName --jq '[.[] | select(.headRefName | startswith(\"agent/issue-1-\"))][0].number // empty'" }
+echec = true
+voir = "GitHub refuse : il manque une approbation. N'ajoutez pas --admin."
+
+[[exercices.gestes]]
+dire = "Lisez l'avis de l'agent relecteur."
+commande = "gh pr view <PR> --json reviews --jq '.reviews[] | .state + \" : \" + .body'"
+ou = { "<PR>" = "gh pr list --json number,headRefName --jq '[.[] | select(.headRefName | startswith(\"agent/issue-1-\"))][0].number // empty'" }
+attendu = "COMMENTED"
+voir = "un avis COMMENTED : il vous aide à décider, il ne compte pas comme une approbation."
+
+[[exercices.gestes]]
+dire = "Vous avez lu le diff et l'avis : approuvez."
+pourquoi = "La PR est écrite par github-actions[bot] : votre approbation compte."
+commande = "gh pr review <PR> --approve"
+ou = { "<PR>" = "gh pr list --json number,headRefName --jq '[.[] | select(.headRefName | startswith(\"agent/issue-1-\"))][0].number // empty'" }
+
+[[exercices.gestes]]
+dire = "Fusionnez."
+commande = "gh pr merge <PR> --squash"
+ou = { "<PR>" = "gh pr list --json number,headRefName --jq '[.[] | select(.headRefName | startswith(\"agent/issue-1-\"))][0].number // empty'" }
+voir = "gh annonce la fusion. Comme src/ a changé, le run Production part, et vous attend."
+
+[[exercices.gestes]]
+dire = "Donnez votre accord pour la production."
+pourquoi = "Le job reçoit la clé seulement après ce geste."
+commande = '''
+env=$(gh api repos/{owner}/{repo}/actions/runs/<numéro>/pending_deployments --jq '.[0].environment.id')
+gh api -X POST repos/{owner}/{repo}/actions/runs/<numéro>/pending_deployments -F "environment_ids[]=$env" -f state=approved -f comment="Livraison acceptée" --jq '.[0].environment'
+'''
+ou = { "<numéro>" = "gh run list --workflow production.yml --status waiting --limit 1 --json databaseId --jq '.[0].databaseId // empty'" }
+attendu = "production"
+
+[[exercices.gestes]]
+dire = "Attendez la fin du déploiement : il doit être vert."
+attendre = "production.yml"
+
+# ---------------------------------------------------------------------------------------------
+[[exercices]]
+numero = 5
+but = "le trieur a changé de modèle en une commande, sans commit, et l'issue 2 s'est arrêtée au tri."
+
+[[exercices.gestes]]
+dire = "Simulez le retrait du modèle du trieur."
+pourquoi = "La variable l'emporte sur modeles.json ; ce modèle-là a été retiré le 1er septembre 2026."
+commande = "gh variable set MODELE_TRIEUR --body claude-sonnet-4.5"
+
+[[exercices.gestes]]
+dire = "Lancez les agents sur l'issue 2."
+commande = "gh workflow run agents.yml -f issue=2"
+voir = "le run part ; il va échouer au tri."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être rouge."
+attendre = "agents.yml"
+
+[[exercices.gestes]]
+dire = "Lisez l'erreur."
+commande = "gh run view <numéro> --log-failed"
+ou = { "<numéro>" = "gh run list --workflow agents.yml --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = "is not available"
+voir = "le modèle n'est pas disponible. Les jobs suivants ne sont pas partis : aucun autre modèle n'a été appelé."
+
+[[exercices.gestes]]
+dire = "Donnez au trieur un autre modèle Claude, sans toucher au code."
+pourquoi = "main est fermée : un commit demanderait une PR et une approbation. Une variable agit dès le prochain run."
+commande = "gh variable set MODELE_TRIEUR --body claude-sonnet-5.5"
+
+[[exercices.gestes]]
+dire = "Relancez sur l'issue 2."
+commande = "gh workflow run agents.yml -f issue=2"
+voir = "un nouveau run part, avec la nouvelle valeur."
+
+[[exercices.gestes]]
+dire = "Attendez la fin du run : il doit être vert."
+attendre = "agents.yml"
+
+[[exercices.gestes]]
+dire = "Regardez quels jobs ont tourné."
+commande = "gh run view <numéro> --json jobs --jq '.jobs[] | .name + \" : \" + .conclusion'"
+ou = { "<numéro>" = "gh run list --workflow agents.yml --limit 1 --json databaseId --jq '.[0].databaseId'" }
+attendu = "plan : skipped"
+voir = "tri et etiqueter ont réussi ; plan est sauté, car l'issue est une question. Les modèles les plus chers n'ont pas servi."

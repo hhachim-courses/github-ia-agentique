@@ -1,0 +1,45 @@
+# Un agent résume chaque semaine les changements du dépôt. Il lit, il répond, et rien d'autre.
+name: agent-task
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * 1' # chaque lundi à 9 h, heure UTC
+
+permissions:
+  contents: read
+  copilot-requests: write # appeler un modèle avec le jeton du workflow
+
+jobs:
+  agent-task:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # tout l'historique : par défaut, un seul commit
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Installer Copilot CLI
+        run: npm install --global @github/copilot@1.0.128
+      - name: Préparer la demande
+        run: |
+          {
+            echo "Résume ces commits des sept derniers jours. Termine par VERDICT: RAS ou VERDICT: A-EXAMINER."
+            echo
+            git log --since='7 days ago' --stat --format='%h %s'
+          } > "$RUNNER_TEMP/demande.txt"
+      - name: Lancer l'agent
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODELE: ${{ vars.MODELE || 'auto' }}
+          MOTEUR: ${{ vars.MOTEUR }}
+        run: |
+          ./scripts/avec-modele.sh copilot -p "$(cat "$RUNNER_TEMP/demande.txt")" \
+            --agent rapporteur --model "$MODELE" --no-ask-user > "$RUNNER_TEMP/rapport.md"
+      - name: Contrôler, puis publier
+        run: |
+          ./scripts/controler-rapport.sh "$RUNNER_TEMP/rapport.md"
+          cat "$RUNNER_TEMP/rapport.md" >> "$GITHUB_STEP_SUMMARY"

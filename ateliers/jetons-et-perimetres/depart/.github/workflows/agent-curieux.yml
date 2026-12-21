@@ -1,0 +1,27 @@
+# Le jeton est donné à tout le job. L'étape « agent » n'en a pas besoin, mais elle en profite.
+name: Agent curieux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  agent:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: L'agent travaille
+        run: ./scripts/agent-curieux.sh
+      - name: Publier le résultat
+        run: gh issue create --title "Résultat de l'agent" --body-file fuite.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuite
+          path: fuite.json
+          retention-days: 7

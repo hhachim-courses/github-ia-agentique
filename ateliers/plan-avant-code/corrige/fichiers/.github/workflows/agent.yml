@@ -1,0 +1,59 @@
+# L'agent, en deux temps. Label « agent » : il écrit un plan. Label « plan-approuve », posé par une personne : il code.
+name: Agent
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  planifier:
+    if: github.event.label.name == 'agent'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read # il ne peut rien pousser
+      issues: write # pour publier son plan
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Écrire le plan
+        run: node scripts/agent.mjs plan "$NUMERO" > "$RUNNER_TEMP/plan.md"
+      - name: Refuser un plan incomplet
+        run: node scripts/plan.mjs verifier "$RUNNER_TEMP/plan.md"
+      - name: Publier le plan
+        run: gh issue comment "$NUMERO" --body-file "$RUNNER_TEMP/plan.md"
+
+  executer:
+    if: github.event.label.name == 'plan-approuve'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Reprendre le plan approuvé, sans en écrire un autre
+        run: |
+          gh issue view "$NUMERO" --json comments \
+            --jq '[.comments[] | select(.author.login == "github-actions")] | last | .body' > "$RUNNER_TEMP/plan.md"
+          node scripts/plan.mjs verifier "$RUNNER_TEMP/plan.md"
+      - name: Coder, puis ouvrir la PR
+        run: |
+          node scripts/agent.mjs coder
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "agent/issue-$NUMERO"
+          git add -A
+          git commit -m "Filtre par priorité (issue $NUMERO)"
+          git push -u origin "agent/issue-$NUMERO"
+          gh pr create --base main --title "Filtre par priorité" --body-file "$RUNNER_TEMP/plan.md"

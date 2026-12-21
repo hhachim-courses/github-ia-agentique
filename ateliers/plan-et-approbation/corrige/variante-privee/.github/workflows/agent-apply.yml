@@ -1,0 +1,73 @@
+# Variante pour un dépôt privé hors GitHub Enterprise, où GitHub refuse les relecteurs d'environnement.
+# L'approbation devient un geste : une personne lance ce workflow avec le numéro du run
+# et l'empreinte du plan qu'elle a relu. Dans agent-plan-apply.yml, supprimer alors le job « apply ».
+name: agent-apply
+run-name: "Appliquer ${{ inputs.run_id }}" # sert aussi à reconnaître un plan déjà appliqué
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Numéro du run agent-plan-apply
+        required: true
+      sha256:
+        description: Empreinte complète du plan relu
+        required: true
+
+concurrency: # deux demandes en même temps passent l'une après l'autre
+  group: agent-apply
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+  actions: read # lire l'artefact d'un autre run
+
+jobs:
+  apply:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: N'accepter que le bon workflow, sur le même commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id invalide"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          jq -e --arg sha "$GITHUB_SHA" '
+            (.path | split("@")[0]) == ".github/workflows/agent-plan-apply.yml"
+            and .event == "workflow_dispatch" and .conclusion == "success" and .head_sha == $sha
+          ' "$RUNNER_TEMP/run.json" || { echo "::error::Run refusé : mauvais producteur, ou plan périmé"; exit 1; }
+      - name: Refuser un plan déjà appliqué
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          # « Re-run » rejouerait le même run : il faut une nouvelle demande, qui passe par ce contrôle.
+          (( GITHUB_RUN_ATTEMPT == 1 )) || { echo "::error::Ne pas relancer ce run : en lancer un neuf"; exit 1; }
+          # La première tentative de chaque demande est la seule qui ait pu appliquer ; un « Re-run » ne l'efface pas.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/agent-apply.yml/runs?per_page=100" \
+            --jq ".workflow_runs[] | select(.display_title == \"Appliquer $RUN_ID\" and .id != $GITHUB_RUN_ID) | .id" > "$RUNNER_TEMP/demandes"
+          while read -r id; do
+            fin=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/attempts/1" --jq .conclusion)
+            [[ $fin != success ]] || { echo "::error::Plan déjà appliqué par le run $id"; exit 1; }
+          done < "$RUNNER_TEMP/demandes"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}/plan
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Vérifier l'empreinte, puis appliquer
+        env:
+          PLAN: ${{ runner.temp }}/plan/plan.json
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          ./scripts/verify-digest.sh "$PLAN" "$SHA256"
+          risque=$(./scripts/validate-plan.sh "$PLAN")
+          [[ $risque != low ]] || { echo "::error::Un plan low s'applique seul : il l'est déjà"; exit 1; }
+          ./scripts/apply.sh "$PLAN"

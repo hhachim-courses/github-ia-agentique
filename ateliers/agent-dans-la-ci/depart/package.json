@@ -1,0 +1,15 @@
+{
+  "name": "mini-tickets",
+  "version": "1.0.0",
+  "description": "Application commune des ateliers : une petite liste de tickets, sans dépendance externe.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test",
+    "test:ci": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml"
+  }
+}

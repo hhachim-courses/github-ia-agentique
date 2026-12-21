@@ -1,0 +1,9 @@
+# Ce que la formation crée chez vous
+.venv/
+.progression
+travail/
+# Bruit des outils (était écarté par le .gitignore du monodépôt)
+.DS_Store
+__pycache__/
+# Cache audio de l'application de quiz, refait à la demande
+quiz_content.voix/

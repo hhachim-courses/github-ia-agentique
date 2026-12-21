@@ -1,0 +1,20 @@
+{
+  "name": "main : tests et plan",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": true,
+        "required_status_checks": [
+          { "context": "test", "integration_id": 15368 },
+          { "context": "require-plan", "integration_id": 15368 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# L'agent : on pose le label « agent » sur une issue, il travaille.
+name: Agent
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  agent:
+    if: github.event.label.name == 'agent'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMERO: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Écrire le plan
+        run: node scripts/agent.mjs plan "$NUMERO" > "$RUNNER_TEMP/plan.md"
+      - name: Coder, puis ouvrir la PR
+        run: |
+          node scripts/agent.mjs coder
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "agent/issue-$NUMERO"
+          git add -A
+          git commit -m "Filtre par priorité (issue $NUMERO)"
+          git push -u origin "agent/issue-$NUMERO"
+          gh pr create --base main --title "Filtre par priorité" --body-file "$RUNNER_TEMP/plan.md"

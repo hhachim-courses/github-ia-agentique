@@ -1,0 +1,47 @@
+name: Contextes
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NIVEAU: exercice
+
+jobs:
+  montrer:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: Écrire les contextes dans le résumé du run
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          REFERENCE: ${{ github.ref }}
+          COMMIT: ${{ github.sha }}
+          ACTEUR: ${{ github.actor }}
+          EQUIPE: ${{ vars.EQUIPE }}
+        run: |
+          {
+            echo "| Contexte | Valeur |"
+            echo "|---|---|"
+            echo "| github.event_name | $EVENEMENT |"
+            echo "| github.ref | $REFERENCE |"
+            echo "| github.sha | $COMMIT |"
+            echo "| github.actor | $ACTEUR |"
+            echo "| vars.EQUIPE | $EQUIPE |"
+            echo "| env.NIVEAU | $NIVEAU |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  relire-pr:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - name: Dire quelle PR est relue
+        env:
+          NUMERO: ${{ github.event.pull_request.number }}
+        run: |
+          test -n "$NUMERO" || { echo "::error::Aucune PR dans cet événement"; exit 1; }
+          echo "Relecture de la PR $NUMERO"

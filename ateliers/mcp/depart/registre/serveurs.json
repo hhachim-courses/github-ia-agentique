@@ -1,0 +1,90 @@
+[
+  {
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.github/github-mcp-server",
+    "description": "Serveur MCP de GitHub : dépôts, issues, pull requests.",
+    "version": "2.3.0",
+    "repository": {
+      "url": "https://github.com/github/github-mcp-server",
+      "source": "github"
+    },
+    "remotes": [
+      {
+        "type": "streamable-http",
+        "url": "https://api.githubcopilot.com/mcp/"
+      }
+    ]
+  },
+  {
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "fr.exemple/taches",
+    "description": "Liste les TODO du projet. Exercice : ce paquet n'est pas publié.",
+    "version": "1.2.0",
+    "packages": [
+      {
+        "registryType": "npm",
+        "identifier": "@exemple/serveur-taches",
+        "version": "1.2.0",
+        "transport": {
+          "type": "stdio"
+        },
+        "environmentVariables": [
+          {
+            "name": "TACHES_JETON",
+            "description": "Jeton d'exercice",
+            "isRequired": false,
+            "isSecret": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "fr.exemple/taches",
+    "description": "Liste les TODO du projet. Exercice : ce paquet n'est pas publié.",
+    "version": "1.10.0",
+    "packages": [
+      {
+        "registryType": "npm",
+        "identifier": "@exemple/serveur-taches",
+        "version": "1.10.0",
+        "transport": {
+          "type": "stdio"
+        },
+        "environmentVariables": [
+          {
+            "name": "TACHES_JETON",
+            "description": "Jeton d'exercice",
+            "isRequired": false,
+            "isSecret": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "fr.exemple/taches",
+    "description": "Liste les TODO du projet. Exercice : ce paquet n'est pas publié.",
+    "version": "1.9.0",
+    "packages": [
+      {
+        "registryType": "npm",
+        "identifier": "@exemple/serveur-taches",
+        "version": "1.9.0",
+        "transport": {
+          "type": "stdio"
+        },
+        "environmentVariables": [
+          {
+            "name": "TACHES_JETON",
+            "description": "Jeton d'exercice",
+            "isRequired": false,
+            "isSecret": true
+          }
+        ]
+      }
+    ]
+  }
+]

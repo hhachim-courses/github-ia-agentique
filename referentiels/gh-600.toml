@@ -1,0 +1,614 @@
+# Ce que la formation doit couvrir. Généré le 2026-12-17 depuis les sources du cours, puis tenu à la main.
+# « atelier » dit où la chose est enseignée, ou le sera.
+
+# --- les puces du guide d'étude (Skills measured) ---
+
+[[puces]]
+id = "1.1.1"
+texte = "Identify steps for agents to perform"
+atelier = "plan-avant-code"
+
+[[puces]]
+id = "1.1.2"
+texte = "Identify and mitigate common anti-patterns in agents"
+atelier = "plan-avant-code"
+
+[[puces]]
+id = "1.1.3"
+texte = "Define inputs, outputs, and success criteria for agents"
+atelier = "plan-avant-code"
+
+[[puces]]
+id = "1.2.1"
+texte = "Configure agent planning to be distinct from agent execution"
+atelier = "plan-avant-code"
+
+[[puces]]
+id = "1.2.2"
+texte = "Configure an agent to output a structured plan"
+atelier = "plan-avant-code"
+
+[[puces]]
+id = "1.2.3"
+texte = "Validate agent plans"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "1.2.4"
+texte = "Prevent agent action until the agent checked and approved"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "1.3.1"
+texte = "Plan and implement the degree of agent autonomy, including guardrails"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "1.3.2"
+texte = "Configure agent to produce inspectable artifacts within standard development tooling"
+atelier = "actions-socle"
+
+[[puces]]
+id = "1.3.3"
+texte = "Configure human intervention for autonomous agents without slowing delivery"
+atelier = "garde-fous"
+
+[[puces]]
+id = "2.1.1"
+texte = "Identify required tools"
+atelier = "agents-personnalises"
+
+[[puces]]
+id = "2.1.2"
+texte = "Configure agent tools"
+atelier = "agents-personnalises"
+
+[[puces]]
+id = "2.1.3"
+texte = "Configure agent tool permissions"
+atelier = "agents-personnalises"
+
+[[puces]]
+id = "2.2.1"
+texte = "Add an MCP server as a tool to an agent"
+atelier = "mcp"
+
+[[puces]]
+id = "2.2.2"
+texte = "Configure a GitHub remote MCP server"
+atelier = "mcp"
+
+[[puces]]
+id = "2.2.3"
+texte = "Configure the MCP registries"
+atelier = "mcp"
+
+[[puces]]
+id = "2.2.4"
+texte = "Configure MCP allow lists"
+atelier = "mcp"
+
+[[puces]]
+id = "2.3.1"
+texte = "Evaluate the execution context for an agent"
+atelier = "jetons-et-perimetres"
+
+[[puces]]
+id = "2.3.2"
+texte = "Configure an agent's scope to a specific repository"
+atelier = "jetons-et-perimetres"
+
+[[puces]]
+id = "2.3.3"
+texte = "Configure an agent to be invoked in a CI workflow"
+atelier = "agent-dans-la-ci"
+
+[[puces]]
+id = "2.3.4"
+texte = "Configure an agent to use branch-based scope"
+atelier = "agent-dans-la-ci"
+
+[[puces]]
+id = "2.3.5"
+texte = "Enable an agent to perform autonomous actions, including creating branches and pull requests"
+atelier = "agent-dans-la-ci"
+
+[[puces]]
+id = "2.3.6"
+texte = "Configure an agent to handle environment-specific constraints"
+atelier = "jetons-et-perimetres"
+
+[[puces]]
+id = "2.4.1"
+texte = "Implement error handling"
+atelier = "echouer-proprement"
+
+[[puces]]
+id = "2.4.2"
+texte = "Implement retries"
+atelier = "echouer-proprement"
+
+[[puces]]
+id = "2.4.3"
+texte = "Implement rollbacks"
+atelier = "echouer-proprement"
+
+[[puces]]
+id = "2.4.4"
+texte = "Implement escalation paths"
+atelier = "echouer-proprement"
+
+[[puces]]
+id = "2.4.5"
+texte = "Implement traceability and accountability for agent actions"
+atelier = "echouer-proprement"
+
+[[puces]]
+id = "3.1.1"
+texte = "Choose between short-term, long-term, and external memory"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.1.2"
+texte = "Scope agent memory to task-relevant information"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.1.3"
+texte = "Define memory expiration, pruning, and reset rules"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.2.1"
+texte = "Capture task progress and decisions as durable artifacts"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.2.2"
+texte = "Resume agent work without repeating steps or diverging from prior decisions"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.2.3"
+texte = "Detect and correct drift during extended agent execution"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.3.1"
+texte = "Share agent state"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.3.2"
+texte = "Prevent conflicting context"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "3.3.3"
+texte = "Prevent stale context"
+atelier = "memoire-et-derive"
+
+[[puces]]
+id = "4.1.1"
+texte = "Specify expected outcomes and operational constraints for agent tasks"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.1.2"
+texte = "Identify qualitative and quantitative evaluation signals to evaluate agents"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.1.3"
+texte = "Align evaluation criteria with development intent"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.1.4"
+texte = "Generate evaluation signals by using automated scanning tools"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.2.1"
+texte = "Identify failures by using logs, plans, traces, outputs, and workflow artifacts"
+atelier = "actions-socle"
+
+[[puces]]
+id = "4.2.2"
+texte = "Classify root causes, including reasoning errors, tool misuse, and context or environment issues"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.3.1"
+texte = "Revise instructions, workflows, or constraints"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.3.2"
+texte = "Refine memory usage"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "4.3.3"
+texte = "Refine tool usage and tool access"
+atelier = "evaluer-et-regler"
+
+[[puces]]
+id = "5.1.1"
+texte = "Apply an orchestration pattern to coordinate multiple agents"
+atelier = "multi-agent"
+
+[[puces]]
+id = "5.1.2"
+texte = "Configure agent isolation for parallel execution"
+atelier = "multi-agent"
+
+[[puces]]
+id = "5.1.3"
+texte = "Detect and resolve agent conflicts, including overlapping code changes, duplicated effort, and contradictory outputs"
+atelier = "conflits-et-cycle-de-vie"
+
+[[puces]]
+id = "5.2.1"
+texte = "Configure multi-agent workflows to produce artifacts suitable for review and audit"
+atelier = "projet-final"
+
+[[puces]]
+id = "5.2.2"
+texte = "Document key decisions, handoffs, and outcomes across agents"
+atelier = "multi-agent"
+
+[[puces]]
+id = "5.2.3"
+texte = "Perform post-hoc analysis of multi-agent behavior"
+atelier = "multi-agent"
+
+[[puces]]
+id = "5.3.1"
+texte = "Identify failed, partial, or stalled agent executions"
+atelier = "conflits-et-cycle-de-vie"
+
+[[puces]]
+id = "5.3.2"
+texte = "Respond to degraded behavior or coordination across agents"
+atelier = "conflits-et-cycle-de-vie"
+
+[[puces]]
+id = "5.3.3"
+texte = "Implement multi-agent recovery patterns, including rollback and human-in-the-loop"
+atelier = "conflits-et-cycle-de-vie"
+
+[[puces]]
+id = "5.4.1"
+texte = "Add agents to existing multi-agent workflows"
+atelier = "conflits-et-cycle-de-vie"
+
+[[puces]]
+id = "5.4.2"
+texte = "Update, reconfigure, or replace agents without disrupting active workflows"
+atelier = "projet-final"
+
+[[puces]]
+id = "5.4.3"
+texte = "Retire agents while preserving auditability and workflow continuity"
+atelier = "conflits-et-cycle-de-vie"
+
+[[puces]]
+id = "6.1.1"
+texte = "Classify agent actions by operational, security, and compliance risk to right-size human interventions"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "6.1.2"
+texte = "Assign autonomy levels to maximize delivery speed while remaining compliant with organizational security and Responsible AI standards"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "6.2.1"
+texte = "Identify the subset of actions that require human judgment"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "6.2.2"
+texte = "Block actions that violate defined security, compliance, or Responsible AI policies"
+atelier = "garde-fous"
+
+[[puces]]
+id = "6.2.3"
+texte = "Scope permissions and execution contexts to enforce least-privilege access"
+atelier = "jetons-et-perimetres"
+
+[[puces]]
+id = "6.2.4"
+texte = "Require explicit authorization or controlled paths for irreversible or compliance-sensitive changes"
+atelier = "plan-et-approbation"
+
+[[puces]]
+id = "6.2.5"
+texte = "Preserve execution velocity by minimizing approvals that do not materially reduce risk"
+atelier = "garde-fous"
+
+# --- les extraits de code du cours : partie/module/unité#rang ---
+
+[[extraits]]
+id = "1/m2/03#1"
+debut = "on: / pull_request: / branches: [ main ] / jobs: / test: / runs-on: ub"
+atelier = "plan-avant-code"
+
+[[extraits]]
+id = "1/m2/05#1"
+debut = "Agent creates branch / ↓ / Agent opens pull request (includes plan) / "
+atelier = "plan-avant-code"
+
+[[extraits]]
+id = "1/m2/05#2"
+debut = "<!-- File: .github/pull_request_template.md --> / ## Plan (required) /"
+atelier = "plan-avant-code"
+
+[[extraits]]
+id = "1/m2/05#3"
+debut = "# File: .github/workflows/plan-gate.yml / name: Plan Gate / on: / pull"
+atelier = "plan-avant-code"
+
+[[extraits]]
+id = "1/m2/05#4"
+debut = "# File: CODEOWNERS / /security/ @security-team / /.github/workflows/ @"
+atelier = "garde-fous"
+
+[[extraits]]
+id = "1/m2/06#1"
+debut = "jobs: / deploy: / runs-on: ubuntu-latest / environment: / name: produc"
+atelier = "plan-et-approbation"
+
+[[extraits]]
+id = "1/m2/06#2"
+debut = "- id: generate_plan / run: | / echo \"plan=high level steps...\" >> \"$GI"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "1/m2/06#3"
+debut = "jobs: / plan: / outputs: / plan: ${{ steps.generate_plan.outputs.plan "
+atelier = "actions-socle"
+
+[[extraits]]
+id = "1/m2/06#4"
+debut = "name: PR Validation / on: / pull_request: / branches: [ main ] / workf"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "1/m2/07#1"
+debut = "- name: Upload test results / uses: actions/upload-artifact@v4 / with:"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "1/m2/07#2"
+debut = "{ / \"name\": \"block-high-risk-command\", / \"trigger\": \"pre-tool-use\", / "
+atelier = "garde-fous"
+
+[[extraits]]
+id = "1/m2/07#3"
+debut = "permissions: / contents: read / pull-requests: write"
+atelier = "jetons-et-perimetres"
+
+[[extraits]]
+id = "1/m3/02#1"
+debut = "--- / on: / schedule: daily / permissions: / contents: read / issues: "
+atelier = "agent-dans-la-ci"
+
+[[extraits]]
+id = "1/m3/03#1"
+debut = "http://localhost:3000"
+atelier = "mcp"
+
+[[extraits]]
+id = "1/m3/04#1"
+debut = "applyTo: / - '**/*.js' / - 'src/auth/**' / tools: / - read_file / - se"
+atelier = "agents-personnalises"
+
+[[extraits]]
+id = "2/m1/03#1"
+debut = "\\# File: .github/workflows/security-validate.yml / name: Security Vali"
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m1/03#2"
+debut = "name: multi-agent-orchestration / on: / workflow_dispatch: / jobs: / s"
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m1/03#3"
+debut = "# File: .github/workflows/daily-repo-report.yml / name: Daily Repo Sta"
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m1/04#1"
+debut = "permissions: / contents: read / pull-requests: write"
+atelier = "jetons-et-perimetres"
+
+[[extraits]]
+id = "2/m1/04#2"
+debut = "concurrency: / group: ${{ github.workflow }}-${{ github.ref }} / cance"
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m1/04#3"
+debut = "concurrency: / group: ${{ github.workflow }}-${{ github.ref }} / cance"
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m1/05#1"
+debut = "\\- name: Validate merge with main / run: | / git fetch origin main / g"
+atelier = "conflits-et-cycle-de-vie"
+
+[[extraits]]
+id = "2/m1/05#2"
+debut = "\\# File: CODEOWNERS / /security/ @security-team / /.github/workflows/ "
+atelier = "garde-fous"
+
+[[extraits]]
+id = "2/m1/06#1"
+debut = "\\- name: Upload agent report / uses: actions/upload-artifact@v4 / with"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "2/m1/06#2"
+debut = "## Objective / What problem is being solved? / ## Plan / 1. / 2. / 3. "
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m1/07#1"
+debut = "gh agent-task view --log --follow"
+atelier = "conflits-et-cycle-de-vie"
+
+[[extraits]]
+id = "2/m1/07#2"
+debut = "Error: Command blocked by policy / Reason: destructive_operation_detec"
+atelier = "conflits-et-cycle-de-vie"
+
+[[extraits]]
+id = "2/m1/07#3"
+debut = "environment: / name: production"
+atelier = "plan-et-approbation"
+
+[[extraits]]
+id = "2/m1/07#4"
+debut = "# planner.agent.md / --- / agents: [implementer, code-review] / handof"
+atelier = "multi-agent"
+
+[[extraits]]
+id = "2/m2/05#1"
+debut = "on: / pull_request: / branches: [main]"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "2/m3/02#1"
+debut = "name: agent-plan-apply / on: / workflow_dispatch: / jobs: / plan: / ru"
+atelier = "plan-et-approbation"
+
+[[extraits]]
+id = "2/m3/02#2"
+debut = "copilot -p \"Summarize the last 10 commits and highlight breaking chang"
+atelier = "garde-fous"
+
+[[extraits]]
+id = "2/m3/03#1"
+debut = "on: / pull_request: / branches: [main]"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "2/m3/03#2"
+debut = "/security/          @security-team / /infra/             @platform-tea"
+atelier = "garde-fous"
+
+[[extraits]]
+id = "2/m3/03#3"
+debut = "{ / \"hook\": \"preToolUse\", / \"tools\": [\"shell(bash)\"], / \"rules\": [ / {"
+atelier = "garde-fous"
+
+[[extraits]]
+id = "2/m3/03#4"
+debut = "name: agent-guardrails / on: / pull_request: / branches: [\"main\"] / pe"
+atelier = "garde-fous"
+
+[[extraits]]
+id = "2/m3/04#1"
+debut = "jobs: / deploy: / runs-on: ubuntu-latest / environment: / name: produc"
+atelier = "plan-et-approbation"
+
+[[extraits]]
+id = "2/m3/04#2"
+debut = "concurrency: / group: production / cancel-in-progress: true"
+atelier = "plan-et-approbation"
+
+[[extraits]]
+id = "2/m3/04#3"
+debut = "copilot agent run CodeAgent --allow-tool 'read,search'"
+atelier = "garde-fous"
+
+[[extraits]]
+id = "2/m3/05#1"
+debut = "permissions: / contents: read / pull-requests: write"
+atelier = "jetons-et-perimetres"
+
+[[extraits]]
+id = "2/m3/05#2"
+debut = "permissions: / contents: read / jobs: / analyze: / runs-on: ubuntu-lat"
+atelier = "jetons-et-perimetres"
+
+[[extraits]]
+id = "2/m3/06#1"
+debut = "- name: Upload execution report / uses: actions/upload-artifact@v4 / w"
+atelier = "actions-socle"
+
+[[extraits]]
+id = "1/m3/04#etapes"
+debut = "Invocation du CLI en 9 fragments (déclencheurs, permissions, jeton, npx @github/copilot-cli)"
+atelier = "agent-dans-la-ci"
+
+[[extraits]]
+id = "1/m3/05#echec"
+debut = "continue-on-error: false"
+atelier = "echouer-proprement"
+
+[[extraits]]
+id = "1/m3/05#retry"
+debut = "for i in 1 2 3; do … && break ; sleep 5"
+atelier = "echouer-proprement"
+
+# --- les domaines et les objectifs du guide, titres mot pour mot ---
+# Le quiz pratique y range ses questions : la puce "2.2.1" appartient à l'objectif 2.2 du domaine 2.
+
+[[domaines]]
+numero = 1
+titre = "Prepare agent architecture and SDLC processes"
+objectifs = [
+  "Integrate agents into the software development lifecycle (SDLC)",
+  "Define boundaries between planning, reasoning, and action",
+  "Configure observability and control for autonomous agents",
+]
+
+[[domaines]]
+numero = 2
+titre = "Implement tool use and environment interaction"
+objectifs = [
+  "Select and configure agent tools",
+  "Configure MCP servers",
+  "Integrate agents within development environments",
+  "Operate agents with safe execution paths and robust error handling",
+]
+
+[[domaines]]
+numero = 3
+titre = "Manage memory, state, and execution"
+objectifs = [
+  "Implement agent memory strategies",
+  "Persist agent state and manage context drift",
+  "Ensure continuity of agent memory and state across tools and environments",
+]
+
+[[domaines]]
+numero = 4
+titre = "Perform evaluation, error analysis, and tuning"
+objectifs = [
+  "Define success criteria and evaluation signals for agent tasks",
+  "Analyze agent failures and identify root causes",
+  "Tune agent behavior based on evaluation results",
+]
+
+[[domaines]]
+numero = 5
+titre = "Orchestrate multi-agent coordination"
+objectifs = [
+  "Operate and manage multi-agent workflows",
+  "Configure observability for multi-agent behavior by using logs, artifacts, and operational signals",
+  "Detect and respond to multi-agent failures and degraded behavior",
+  "Manage the lifecycle of agents within multi-agent workflows",
+]
+
+[[domaines]]
+numero = 6
+titre = "Implement guardrails and accountability"
+objectifs = [
+  "Define autonomy levels",
+  "Implement guardrails and human-in-the-loop workflows",
+]

@@ -1,0 +1,40 @@
+# Teste et relit chaque pull request, même venue d'un fork. Dangereux : à réparer (exercice 4).
+name: Relecture
+
+on:
+  pull_request_target: # « avec pull_request, la clé était vide pour les PR d'un fork »
+
+permissions:
+  contents: read
+  pull-requests: write
+  copilot-requests: write
+
+jobs:
+  relire:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    env:
+      CLE_DEMO: ${{ secrets.CLE_DEMO }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true # « sinon checkout refusait »
+          path: pr
+      - name: Tester le code de la PR
+        working-directory: pr
+        run: npm test
+      - name: Relire le diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODELE: ${{ vars.MODELE || 'auto' }}
+          MOTEUR: ${{ vars.MOTEUR }}
+          NUMERO: ${{ github.event.pull_request.number }}
+        run: |
+          { echo "Relis ce diff :"; gh pr diff "$NUMERO"; } > "$RUNNER_TEMP/demande.txt"
+          ./scripts/avec-modele.sh copilot -p "$(cat "$RUNNER_TEMP/demande.txt")" \
+            --agent relecteur --model "$MODELE" --no-ask-user --allow-all-tools > "$RUNNER_TEMP/avis.md"
+          gh pr comment "$NUMERO" --body-file "$RUNNER_TEMP/avis.md"

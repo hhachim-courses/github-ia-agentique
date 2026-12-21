@@ -1,0 +1,9 @@
+{
+  "hook": "preToolUse",
+  "tools": ["shell(bash)"],
+  "rules": [
+    { "match": "sudo", "permissionDecision": "deny" },
+    { "match": "rm -rf /", "permissionDecision": "deny" },
+    { "match": "curl .*\\|\\s*bash", "permissionDecision": "deny" }
+  ]
+}

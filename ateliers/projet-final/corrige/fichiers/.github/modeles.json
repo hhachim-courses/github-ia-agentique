@@ -1,0 +1,6 @@
+{
+  "trieur": { "modele": "claude-haiku-5.5", "credits": 30 },
+  "planificateur": { "modele": "claude-opus-5.5", "credits": 50 },
+  "codeur": { "modele": "claude-sonnet-5.5", "credits": 100 },
+  "relecteur": { "modele": "claude-opus-5.5", "credits": 50 }
+}

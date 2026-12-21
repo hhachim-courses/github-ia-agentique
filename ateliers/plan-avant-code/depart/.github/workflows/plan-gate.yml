@@ -1,0 +1,25 @@
+# D'après le cours : « ensuring PRs can't merge unless the plan exists ».
+name: Plan Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  require-plan:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require plan artifact
+        run: |
+          if [ ! -f ".github/pull_request_template.md" ]; then
+            echo ".github/pull_request_template.md is required for this pull request."
+            exit 1
+          fi
+          echo ".github/pull_request_template.md found."

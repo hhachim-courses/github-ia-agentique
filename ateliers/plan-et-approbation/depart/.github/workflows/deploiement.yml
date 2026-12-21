@@ -1,0 +1,30 @@
+# « Serialize production deploys », dit le cours, qui donne ce réglage de concurrency.
+name: Déploiement
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version à déployer
+        default: "1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: true
+
+jobs:
+  deployer:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Déployer
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./scripts/deploy.sh "$VERSION"

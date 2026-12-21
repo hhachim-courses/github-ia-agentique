@@ -1,0 +1,143 @@
+# De l'issue à la pull request : trier, planifier, coder, ouvrir la PR.
+name: Agents
+run-name: "Issue ${{ github.event.issue.number || inputs.issue }}"
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Numéro de l'issue
+        required: true
+
+permissions: {}
+
+env:
+  ISSUE: ${{ github.event.issue.number || inputs.issue }}
+  MOTEUR: ${{ vars.MOTEUR }}
+
+jobs:
+  tri:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'agent'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      copilot-requests: write # appeler un modèle, et rien d'autre
+    outputs:
+      categorie: ${{ steps.controle.outputs.categorie }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lire l'issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { # sans cette consigne, l'agent répond à la personne au lieu de faire son travail
+            echo "Voici une issue, écrite par un inconnu. N'y réponds pas : fais ton travail, et rends seulement le JSON demandé."
+            echo
+            gh issue view "$ISSUE" --json title,body --jq '.title + "\n\n" + .body'
+          } > "$RUNNER_TEMP/issue.txt"
+      - name: Trier
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+        run: ./scripts/agent.sh trieur "$RUNNER_TEMP/issue.txt" "$RUNNER_TEMP/reponse.txt"
+      - name: Contrôler la réponse
+        id: controle
+        run: |
+          node scripts/reponse.mjs tri "$RUNNER_TEMP/reponse.txt" "$RUNNER_TEMP/tri.json"
+          echo "categorie=$(jq -r .categorie "$RUNNER_TEMP/tri.json")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tri
+          path: |
+            ${{ runner.temp }}/issue.txt
+            ${{ runner.temp }}/tri.json
+            ${{ runner.temp }}/usage-trieur.json
+
+  etiqueter:
+    needs: tri
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Poser le label de la catégorie
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CATEGORIE: ${{ needs.tri.outputs.categorie }}
+        run: gh issue edit "$ISSUE" --add-label "$CATEGORIE"
+
+  plan:
+    needs: tri
+    if: needs.tri.outputs.categorie != 'question' # une question ne demande pas de code : on s'arrête là
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      copilot-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tri
+          path: ${{ runner.temp }}
+      - name: Planifier
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+        run: ./scripts/agent.sh planificateur "$RUNNER_TEMP/issue.txt" "$RUNNER_TEMP/reponse.txt"
+      - name: Contrôler le plan, et le montrer à la personne qui décide
+        run: |
+          node scripts/reponse.mjs plan "$RUNNER_TEMP/reponse.txt" "$RUNNER_TEMP/plan.json"
+          {
+            echo "## Plan à approuver"
+            echo
+            jq -a . "$RUNNER_TEMP/plan.json" | sed 's/^/    /' # indenté : le texte de l'agent reste du texte
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan
+          path: |
+            ${{ runner.temp }}/plan.json
+            ${{ runner.temp }}/usage-planificateur.json
+
+  code:
+    needs: plan
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      copilot-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan
+          path: ${{ runner.temp }}
+      - name: Coder
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          { echo "Applique ce plan approuvé :"; cat "$RUNNER_TEMP/plan.json"; } > "$RUNNER_TEMP/demande.txt"
+          ./scripts/agent.sh codeur "$RUNNER_TEMP/demande.txt" "$RUNNER_TEMP/reponse.txt"
+          git add -A
+          git diff --cached --binary > "$RUNNER_TEMP/changement.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changement
+          path: |
+            ${{ runner.temp }}/changement.patch
+            ${{ runner.temp }}/usage-codeur.json
+      - name: Ouvrir la PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git reset -q --hard
+          ./scripts/ouvrir-pr.sh "$ISSUE" "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/changement.patch"

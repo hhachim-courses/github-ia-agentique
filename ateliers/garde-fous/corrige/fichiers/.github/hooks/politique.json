@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      { "type": "command", "bash": "./scripts/politique.sh", "timeoutSec": 10 }
+    ]
+  }
+}

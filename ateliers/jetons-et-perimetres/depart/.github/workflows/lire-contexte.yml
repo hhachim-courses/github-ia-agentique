@@ -1,0 +1,25 @@
+# L'agent a besoin des règles métier, rangées dans un AUTRE dépôt privé.
+name: Lire le contexte
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lire:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Récupérer les règles métier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: __DEPOT_CONTEXTE__
+          path: metier
+          persist-credentials: false
+      - name: Montrer ce que l'agent recevrait
+        run: cat metier/contexte/regles.md

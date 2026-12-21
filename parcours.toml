@@ -1,0 +1,21 @@
+# L'ordre des ateliers vit ici, et seulement ici. Un atelier peut être dans plusieurs parcours.
+
+[parcours.complet]
+titre = "Toute la certification"
+duree = "4 jours"
+ateliers = ["actions-socle", "plan-avant-code", "plan-et-approbation", "agents-personnalises", "mcp", "agent-dans-la-ci",
+  "jetons-et-perimetres", "echouer-proprement", "memoire-et-derive", "evaluer-et-regler", "multi-agent",
+  "conflits-et-cycle-de-vie", "garde-fous", "projet-final"]
+
+[parcours.securite]
+titre = "Encadrer des agents"
+duree = "1 jour"
+ateliers = ["actions-socle", "plan-et-approbation", "garde-fous", "jetons-et-perimetres"]
+
+# Les ateliers annoncés, pas encore écrits. Retirer la ligne quand l'atelier existe.
+[prevus]
+echouer-proprement = "Erreurs, retries bornés, retour arrière, escalade, traçabilité"
+memoire-et-derive = "Mémoire, état durable, reprise, dérive, rétention"
+evaluer-et-regler = "Scans, signaux d'évaluation, diagnostic, réglage"
+multi-agent = "Orchestration, fan-out et fan-in, handoffs, isolation"
+conflits-et-cycle-de-vie = "Conflits, exécutions bloquées, ajout et retrait d'agents"

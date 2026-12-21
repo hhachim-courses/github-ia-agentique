@@ -1,0 +1,46 @@
+# Trois jobs, trois jetons : le même script, des droits différents.
+name: Sonde
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  API: https://api.github.com/repos
+
+jobs:
+  aucun-droit:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps: &sonder # les deux autres jobs reprennent exactement ces étapes
+      - name: Sonder, sans cloner le dépôt
+        run: |
+          essai() {
+            printf '%-18s %s\n' "$1" "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "${@:2}")"
+          }
+          {
+            essai lire_ici         "$API/__DEPOT__/contents/README.md"
+            essai ouvrir_issue_ici -X POST "$API/__DEPOT__/issues" -d "{\"title\":\"Issue de la sonde ($GITHUB_JOB)\"}"
+            essai lire_contexte    "$API/__DEPOT_CONTEXTE__/contents/contexte/regles.md"
+            essai lire_public      "$API/actions/checkout/contents/README.md"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  lecture:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions: { contents: read }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps: *sonder
+
+  ecriture:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions: { contents: read, issues: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps: *sonder

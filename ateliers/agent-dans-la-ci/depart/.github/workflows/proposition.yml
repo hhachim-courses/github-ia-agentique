@@ -1,0 +1,30 @@
+# Un agent écrit la documentation, et la pousse. Un seul job, tous les droits : à séparer (exercice 3).
+name: Proposition
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  copilot-requests: write
+
+jobs:
+  agent:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Écrire la documentation
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODELE: ${{ vars.MODELE || 'auto' }}
+          MOTEUR: ${{ vars.MOTEUR }}
+        run: |
+          ./scripts/avec-modele.sh copilot -p "Documente l'API de src/serveur.js dans docs/api.md." \
+            --agent documentaliste --model "$MODELE" --no-ask-user --allow-all-tools
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Documentation écrite par un agent"
+          git push

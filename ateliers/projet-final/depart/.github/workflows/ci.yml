@@ -1,0 +1,41 @@
+# Les deux contrôles que main doit exiger : « tests » et « plan-respecte ».
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm test
+
+  plan-respecte:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }} # le script de main, pas celui de la PR
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Comparer la PR au plan approuvé
+        env:
+          TETE: ${{ github.event.pull_request.head.sha }}
+          BRANCHE: ${{ github.head_ref }}
+        run: |
+          if [[ $BRANCHE != agent/* ]]; then echo "Cette PR ne vient pas d'un agent : pas de plan à comparer."; exit 0; fi
+          issue=$(cut -d- -f2 <<< "$BRANCHE")
+          git show "$TETE:plans/issue-$issue.json" > "$RUNNER_TEMP/plan.json"
+          git diff --name-only --no-renames "HEAD...$TETE" > "$RUNNER_TEMP/changes.txt" # seul sur sa ligne : s'il échoue, le contrôle est rouge
+          { grep -vxF "plans/issue-$issue.json" "$RUNNER_TEMP/changes.txt" || true; } | ./scripts/plan-respecte.sh "$RUNNER_TEMP/plan.json"
