@@ -154,8 +154,12 @@ def verifier(a: Atelier, seulement: int | None = None) -> int:
         print("Attention : des modifications ne sont pas encore commitées, GitHub ne les voit pas.")
     if subprocess.run(["git", "log", "--oneline", "HEAD", "--not", "--remotes"], cwd=a.travail, capture_output=True, text=True).stdout.strip():
         print("Attention : des commits ne sont pas encore poussés, GitHub ne les voit pas.")
+    import copilot_refus
+    copilot_refus.afficher(copilot_refus.avant_atelier(a.dossier, depot))
     bilan = jouer(a, a.travail, depot, login, seulement)
     rates = sum(not r for liste in bilan.values() for r, _, _ in liste)
     total = sum(len(liste) for liste in bilan.values())
     print(f"\n{total - rates} contrôles réussis sur {total}.")
+    if rates:  # un run rouge peut venir d'un refus de Copilot, pas du travail de l'élève
+        copilot_refus.afficher(copilot_refus.refus_recents(a.dossier, depot))
     return 1 if rates or not total else 0

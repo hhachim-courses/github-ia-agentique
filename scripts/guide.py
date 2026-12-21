@@ -282,6 +282,11 @@ def _attendre(depot: str, flux: str, vus: dict[str, set[int]], delai: int = 1200
         nouveaux = [r for r in _runs(depot, flux) if r["id"] not in vus.setdefault(flux, set())]
         if nouveaux and all(_clos(r) for r in nouveaux):
             vus[flux] |= {r["id"] for r in nouveaux}
+            import copilot_refus
+            for r in nouveaux:
+                if r["conclusion"] == "failure" and copilot_refus.refuse_dans_log(depot, r["id"]):
+                    copilot_refus.afficher([f"Le run {r['id']} a échoué parce que Copilot a été refusé.",
+                                            *copilot_refus.conseil(depot.split("/")[0], copilot_refus.proprietaire_a_copilot(depot.split("/")[0]))])
             return ", ".join(f"{r['event']} sur {r['head_branch']} : {r['conclusion']}" for r in nouveaux)
         time.sleep(6)
     raise TimeoutError(f"aucun nouveau run de {flux} n'a fini en {delai} s")
@@ -298,6 +303,8 @@ def jouer_en_ligne(a: Atelier, depuis: int = 1) -> int:
     moi = compte()
     depot = depot_de(a, moi)
     valeurs = {"__LOGIN__": moi["login"], "__DEPOT__": depot}
+    import copilot_refus
+    copilot_refus.afficher(copilot_refus.avant_atelier(a.dossier, depot))
     vus = {f.name: {r["id"] for r in _runs(depot, f.name) if _clos(r)} for f in (a.travail / ".github" / "workflows").glob("*.yml")}
     for ex in (resoudre(x, valeurs) for x in exercices(a)):
         n = ex["numero"]

@@ -216,6 +216,8 @@ def creer(a: Atelier, forcer_prive: bool = False) -> None:
         print("\nRefusé par GitHub (souvent une limite de l'offre gratuite en dépôt privé, l'énoncé en tient compte) :")
         for r in refus:
             print(f"  · {r}")
+    import copilot_refus
+    copilot_refus.afficher(copilot_refus.avant_atelier(a.dossier, depot, creation=True))
 
 
 def _branche(a: Atelier, x: dict, valeurs: dict[str, str]) -> None:
