@@ -88,7 +88,7 @@ def conseil(proprietaire: str, etat: str, secret: bool = False) -> list[str]:
         "     (unset FORMATION_PROPRIETAIRE) ; les crédits sont alors les vôtres ;",
         f"  2. ou un jeton à permissions fines de votre compte, avec la permission « Copilot Requests », mis en secret {SECRET}",
         f"     (gh secret set {SECRET}) et donné à Copilot à la place du jeton du workflow :",
-        f"     COPILOT_GITHUB_TOKEN: ${{{{ secrets.{SECRET} }}}}. Piste pas encore essayée par le formateur.",
+        f"     COPILOT_GITHUB_TOKEN: ${{{{ secrets.{SECRET} }}}} ; les crédits sont alors ceux de ce compte (essayé le 2026-12-21).",
         "Ou revenez au faux modèle : gh variable delete MOTEUR",
     ]
     if secret:
@@ -107,13 +107,15 @@ def avant_atelier(dossier_atelier: Path, depot: str, creation: bool = False) -> 
     etat = proprietaire_a_copilot(proprietaire)
     if etat in (COMPTE, AVEC):
         return []
-    secret = vrai and a_le_secret(depot)
+    if vrai and a_le_secret(depot):  # la piste du jeton, prouvée le 2026-12-21 : plus d'alerte, un rappel
+        return [f"Le secret {SECRET} existe : les workflows doivent le donner à Copilot "
+                f"(COPILOT_GITHUB_TOKEN: ${{{{ secrets.{SECRET} }}}}), à la place du jeton du workflow, que {proprietaire} refuse."]
     if creation:
         return [f"À savoir : cet atelier peut lancer Copilot, et {proprietaire} est une organisation"
                 + (" sans Copilot." if etat == SANS else " dont je ne peux pas lire l'offre Copilot."),
                 "Avec le faux modèle (par défaut), rien ne change. Pour jouer avec les vrais modèles (MOTEUR=copilot) :",
                 *conseil(proprietaire, etat)[3:]]
-    return conseil(proprietaire, etat, secret)
+    return conseil(proprietaire, etat)
 
 
 def refus_recents(dossier_atelier: Path, depot: str, combien: int = 3) -> list[str]:
