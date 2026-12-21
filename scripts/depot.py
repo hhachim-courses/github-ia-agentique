@@ -61,11 +61,14 @@ def depot_de(a: Atelier, moi: dict, suffixe: str = "") -> str:
 
 
 def existe(depot: str) -> bool:
+    """Vrai ou faux seulement si GitHub a répondu : une coupure de réseau ne veut pas dire « ce dépôt n'existe pas »."""
     try:
         api(f"repos/{depot}")
         return True
-    except ErreurGh:
-        return False
+    except ErreurGh as e:
+        if "404" in str(e) or "Not Found" in str(e):
+            return False
+        sys.exit(f"GitHub n'a pas répondu ({str(e).splitlines()[-1][:120]}). Rien n'a été changé : réessayez dans un instant.")
 
 
 def _droits_du_jeton() -> None:

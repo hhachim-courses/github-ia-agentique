@@ -307,16 +307,17 @@ def fait(identifiant: str) -> int:
 
     a = atelier(identifiant)
     e = lire_etat()
-    if not e.parcours:
-        print("Choisissez d'abord un parcours : make", file=sys.stderr)
-        return 1
     if verifier(a) != 0:
         print("\nL'atelier n'est pas noté : il reste des contrôles rouges.", file=sys.stderr)
         return 1
+    # Un atelier se joue seul : il est noté même si aucun parcours n'est choisi, et le restera quand on en choisira un.
     if identifiant not in e.faites:
         e.faites.append(identifiant)
     ecrire_etat(e)
     print(f"Noté : {a.titre}\n")
+    if not e.parcours:
+        print("Un autre atelier ? Ils se jouent dans l'ordre que vous voulez : la liste est dans README.md. Pour suivre un parcours : make")
+        return 0
     return suite()
 
 

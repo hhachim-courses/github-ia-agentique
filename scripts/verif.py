@@ -20,9 +20,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import re
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 import yaml
@@ -59,7 +62,7 @@ class Verification:
     def api(self, chemin: str, depot: str | None = None):
         """GET sur l'API ; None si GitHub répond une erreur (absent, refusé)."""
         separateur = "/" if chemin else ""
-        r = subprocess.run(["gh", "api", f"repos/{depot or self.depot}{separateur}{chemin}"], capture_output=True, text=True)
+        r = _gh("api", f"repos/{depot or self.depot}{separateur}{chemin}")
         return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
 
     def sur_main(self, chemin: str, ref: str = "main") -> bool:
@@ -92,6 +95,16 @@ class Verification:
             return zipfile.ZipFile(io.BytesIO(r.stdout)).read(fichier).decode("utf-8")
         except (KeyError, zipfile.BadZipFile):
             return ""
+
+
+def _gh(*arguments: str) -> subprocess.CompletedProcess:
+    """Un appel à gh, rejoué deux fois si le réseau a coupé : une coupure ne doit pas passer pour un contrôle rouge."""
+    for essai in range(3):
+        r = subprocess.run(["gh", *arguments], capture_output=True, text=True)
+        if r.returncode == 0 or re.search(r"HTTP 4\d\d", r.stderr) or essai == 2:
+            return r
+        time.sleep(float(os.environ.get("FORMATION_ATTENTE", "2")))  # la variable sert aux tests
+    return r
 
 
 _REGISTRE: list[tuple[int, str, bool, object]] = []
@@ -128,12 +141,16 @@ def jouer(a: Atelier, dossier: Path, depot: str | None, login: str = "", seuleme
         titres[numero] = titre
         bilan.setdefault(numero, []).extend(v.resultats)
     if not silencieux:
+        # Les pistes ne s'affichent que pour le premier exercice qui a du rouge : celles des suivants donneraient leur solution d'avance.
+        en_cours = next((n for n in sorted(bilan) if any(not r for r, _, _ in bilan[n])), None)
         for numero in sorted(bilan):
             print(f"\nExercice {numero} — {titres[numero]}")
             for reussi, quoi, piste in bilan[numero]:
                 print(f"  {'✓' if reussi else '✗'} {quoi}")
-                if not reussi and piste:
+                if not reussi and piste and numero == en_cours:
                     print(f"      piste : {piste}")
+            if numero != en_cours and any(not r for r, _, _ in bilan[numero]):
+                print(f"      (les pistes de cet exercice s'afficheront quand l'exercice {en_cours} sera vert)")
     return bilan
 
 
