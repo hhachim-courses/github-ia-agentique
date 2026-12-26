@@ -1,7 +1,7 @@
 titre = "Des agents avec les bons outils, et rien de plus"
-duree = "1 h 30"
+duree = "1 h 50"
 domaines = [2]
-resume = "Fichier .agent.md, choix des outils, règles par chemin, limites à l'écriture, préparation de l'environnement"
+resume = "Fichier .agent.md, choix des outils, règles par chemin, limites à l'écriture, préparation de l'environnement, skill"
 puces = ["2.1.1", "2.1.2", "2.1.3"]
 ecarts = ["A6", "E5"]
 extraits = ["1/m3/04#1"]

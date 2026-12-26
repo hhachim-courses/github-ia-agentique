@@ -18,6 +18,11 @@ const dossierRegles = ici('.github/instructions');
 const regles = (existsSync(dossierRegles) ? readdirSync(dossierRegles, { recursive: true }) : []).map(String)
   .filter((f) => f.endsWith('.instructions.md'))
   .map((f) => [f, readFileSync(join(dossierRegles, f), 'utf8').replace(/\r/g, '').replace(/^---\n[\s\S]*?\n---\n?/, '').trim()]);
+// Un skill est « proposé » quand son nom est dans la liste donnée au modèle ; son texte n'arrive que s'il est appelé.
+const texteDuSkill = () => {
+  const f = ici('.github/skills/nouveautes/SKILL.md');
+  return existsSync(f) ? readFileSync(f, 'utf8').replace(/\r/g, '').replace(/^---\n[\s\S]*?\n---\n?/, '').trim() : '';
+};
 const portees = (r) => regles.filter(([, texte]) => texte && r.textes.includes(texte)).map(([f]) => f);
 
 try {
@@ -56,6 +61,19 @@ try {
   const intrus = controle();
   noter('contrôle du diff', 'accepte un fichier ajouté dans docs/', permis === 0, `code de sortie ${permis}`);
   noter('contrôle du diff', 'refuse un fichier ajouté dans src/', intrus !== 0, `code de sortie ${intrus}`);
+
+  // --- le skill nouveautes, avec l'agent ordinaire
+  const avant = await essayer({ dossier: copie });
+  const appele = await essayer({ dossier: copie, appels: [{ outil: 'skill', arguments: { skill: 'nouveautes' } }] });
+  const propose = avant.textes.match(/<name>nouveautes<\/name>\s*<description>([\s\S]*?)<\/description>/);
+  const texte = texteDuSkill();
+  const recu = (e) => Boolean(texte && e.textes.includes(texte));
+  const annonce = /[\\/]skills[\\/]nouveautes[\\/]modele\.md/.test(appele.textes);
+  noter('skill nouveautes', 'est proposé au modèle', propose, propose ? `description : ${propose[1].trim()}` : 'absent de la liste des skills');
+  noter('skill nouveautes', 'garde ses étapes pour le moment où il est appelé', propose && texte && !recu(avant),
+    !propose ? 'pas proposé' : recu(avant) ? 'envoyées dès le départ' : 'pas envoyées au départ');
+  noter('skill nouveautes', 'donne ses étapes quand il est appelé', recu(appele), recu(appele) ? 'reçues' : 'aucune étape reçue');
+  noter('skill nouveautes', 'annonce modele.md', annonce, annonce ? 'annoncé' : 'le modèle ne sait pas qu’il existe');
 } finally {
   supprimer();
 }

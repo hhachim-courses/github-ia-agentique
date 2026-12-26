@@ -62,4 +62,19 @@ Dans un workflow, ce contrôle se place entre l'agent et la PR. Dans le dépôt,
 
 Le fichier n'est lu que sur la branche par défaut. L'agent cloud lui-même n'a pas été essayé ici : il demande une offre Copilot.
 
-Sources : [Custom agents configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [règles du dépôt](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions), [environnement de l'agent](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment), `copilot help permissions` (1.0.128).
+## 5. Le skill
+
+| Défaut | Conséquence |
+|---|---|
+| `.github/skills/nouveautes.md`, sans dossier | Copilot ne le voit pas, sans erreur |
+| `description: Nouveautés : aide…` | L'en-tête YAML est illisible : le skill disparaît. Rien ne le dit pendant la tâche ; `copilot skill list` répond `mapping values are not allowed in this context` |
+| « aide pour la documentation » | Le skill est proposé, mais rien ne dit quand s'en servir |
+| `allowed-tools: shell` | Toutes les commandes permises d'avance, pour un skill qui n'en lance aucune |
+
+Essayé avec Copilot CLI 1.0.128, le 2026-12-26 : au départ, le modèle reçoit le nom et la description. Les étapes, et le chemin de `modele.md`, arrivent quand il appelle le skill ; le contenu de `modele.md`, seulement s'il le lit. Une description de plus de 1 024 caractères fait aussi disparaître le skill.
+
+**`allowed-tools` n'est pas `tools`.** Dans la fiche d'un agent, `tools` limite. Dans un skill, `allowed-tools` retire des demandes d'accord, et ne limite rien. GitHub conseille de ne pas y mettre `shell` sans avoir relu le skill et ses scripts. Avec `copilot -p`, dans nos essais, cette ligne n'a pas suffi à laisser passer une commande : ne comptez sur elle ni pour permettre, ni pour interdire.
+
+**Une règle par chemin.** « Toute entrée est validée avant usage » vaut pour chaque fichier JavaScript, pas pour une tâche : elle doit arriver sans que le modèle ait à choisir. Un skill convient à une méthode longue, utile de temps en temps.
+
+Sources : [Custom agents configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration), [règles du dépôt](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions), [environnement de l'agent](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment), [skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills), `copilot help permissions` et `copilot help skills` (1.0.128).

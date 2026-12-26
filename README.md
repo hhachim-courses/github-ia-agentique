@@ -33,7 +33,7 @@ Chacun se joue seul, sans avoir fait les autres. Il crée son propre dépôt, av
 | [`actions-socle`](ateliers/actions-socle/README.md) | Déclencheurs, jobs, logs, artefacts, outputs, contextes, et un contrôle qu'on ne contourne pas | 1 h 30 | public |
 | [`plan-avant-code`](ateliers/plan-avant-code/README.md) | Contrat de tâche, modèle de PR, contrôle qui lit vraiment le plan, agent qui attend l'accord avant de coder | 1 h 30 | public |
 | [`plan-et-approbation`](ateliers/plan-et-approbation/README.md) | Classer le risque, valider un plan d'agent, n'exécuter le haut risque qu'après l'accord d'une personne | 1 h 30 | public |
-| [`agents-personnalises`](ateliers/agents-personnalises/README.md) | Fichier .agent.md, choix des outils, règles par chemin, limites à l'écriture, préparation de l'environnement | 1 h 30 | public |
+| [`agents-personnalises`](ateliers/agents-personnalises/README.md) | Fichier .agent.md, choix des outils, règles par chemin, limites à l'écriture, préparation de l'environnement, skill | 1 h 50 | public |
 | [`mcp`](ateliers/mcp/README.md) | Serveur MCP local et serveur distant de GitHub, registre, liste des serveurs permis | 1 h 30 | public |
 | [`agent-dans-la-ci`](ateliers/agent-dans-la-ci/README.md) | Copilot CLI dans un workflow : l'assembler, contrôler son travail, lui faire proposer une PR, et le protéger des PR venues d'un fork | 2 h 45 | public |
 | [`jetons-et-perimetres`](ateliers/jetons-et-perimetres/README.md) | Limiter ce qu'un agent peut lire et écrire : GITHUB_TOKEN, jeton à périmètre fin, secret d'environnement | 1 h 30 | privé |

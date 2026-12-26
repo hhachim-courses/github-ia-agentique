@@ -172,6 +172,42 @@ def environnement(v):
     v.ok("il respecte la durée maximale de Copilot", isinstance(j.get("timeout-minutes"), int) and j["timeout-minutes"] <= 59, "59 minutes au plus")
 
 
+# Une description qui déclenche dit QUAND s'en servir, puis nomme la tâche. On cherche une tournure, pas une phrase imposée.
+MOMENT = re.compile(r"\b(quand|lorsqu\w*|lors d\w*|dès|chaque fois|à chaque|avant|après|au moment|en cas d\w*|pour toute|sur (?:une )?demande|"
+                    r"utilis\w+ (?:pour|sur)|s'il|si (?:on|l'on|tu|vous|la|le|une?|quelqu'un)|when\w*|if|before|after|use (?:it |this skill )?for)\b", re.I)
+TACHE = re.compile(r"nouveaut|\bnotes?\b|version|changement|changé|publi|quoi de neuf|changelog|release|what(?:'s| is) new|what changed", re.I)
+
+
+def declenche(description: str) -> bool:
+    """« … quand on demande les notes » : oui. « … quand on en a besoin » : non, rien ne dit de quoi."""
+    if "aide pour la documentation" in description.lower():  # la phrase vague du départ
+        return False
+    for phrase in re.split(r"(?<=[.!?])\s+", description.replace("’", "'")):
+        m = MOMENT.search(phrase)
+        if m and TACHE.search(phrase[m.start():]) and not re.search(r"\b(jamais|never|ne pas|do not|don't)\b", phrase, re.I):
+            return True
+    return False
+
+
+@exercice(5, "Le skill que personne n'appelle")
+def skill(v):
+    dossier = v.dossier / ".github/skills/nouveautes"
+    # Le nom exact, lu dans le dossier : un Mac ouvre aussi « skill.md ».
+    noms = {f.name for f in dossier.iterdir()} if dossier.is_dir() else set()
+    v.ok("le skill a son dossier, et son fichier s'appelle SKILL.md", "SKILL.md" in noms, ".github/skills/nouveautes/SKILL.md, en majuscules")
+    tete, etapes = fiche(v, ".github/skills/nouveautes/SKILL.md") if "SKILL.md" in noms else ({}, "")
+    v.ok("son en-tête se lit, et name est le nom du dossier", tete.get("name") == "nouveautes",
+         "« : » suivi d'une espace a un sens en YAML : entourez la description de guillemets")
+    d = tete.get("description")
+    v.ok("sa description dit ce qu'il fait, et quand s'en servir", isinstance(d, str) and len(d) <= 1024 and declenche(d),
+         "« À utiliser quand… », puis les mots qu'un collègue taperait pour demander les nouveautés")
+    v.ok("le modèle peut le choisir, et aucune commande n'est autorisée d'avance", tete and not tete.get("disable-model-invocation")
+         and not re.search(r"shell|bash|execute|\*", str(tete.get("allowed-tools", "")), re.I), "aucune de ses étapes ne lance de commande")
+    v.ok("modele.md est à côté de lui, avec ses titres, et les quatre étapes sont toujours là", "modele.md" in noms
+         and "\n## " in v.texte(".github/skills/nouveautes/modele.md")
+         and all(x in etapes for x in ("list", "src/", "modele.md", "docs/nouveautes.md")), "tout le dossier voyage ensemble")
+
+
 def dernier(v, flux):
     """Le run le plus récent sur main, s'il est fini."""
     r = next(iter(v.runs(flux, branch="main")), None)
@@ -207,3 +243,11 @@ def environnement_pousse(v):
     v.ok("copilot-setup-steps.yml est sur main, et son dernier run est vert",
          v.sur_main(".github/workflows/copilot-setup-steps.yml") and r and r["conclusion"] == "success"
          and "copilot-setup-steps" in v.jobs(r), "poussez sur main : le run part tout seul")
+
+
+@exercice(5, "Le skill que personne n'appelle", github=True)
+def banc_skill(v):
+    # Sur un Mac, git garde « skill.md » quand on change seulement les majuscules : on regarde donc le nom sur GitHub.
+    v.ok("SKILL.md est sur main, en majuscules", v.sur_main(".github/skills/nouveautes/SKILL.md"),
+         "git mv -f .github/skills/nouveautes/skill.md .github/skills/nouveautes/SKILL.md, puis poussez sur main")
+    bilan_du_banc(v, ["skill nouveautes"])

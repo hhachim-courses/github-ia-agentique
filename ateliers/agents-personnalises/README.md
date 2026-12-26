@@ -1,8 +1,8 @@
 # Des agents avec les bons outils, et rien de plus
 
-> 1 h 30 · domaine 2 · dépôt public · [corrigé](corrige/README.md)
+> 1 h 50 · domaine 2 · dépôt public · [corrigé](corrige/README.md)
 
-Deux agents travaillent dans ce dépôt. Le **relecteur** a été écrit d'après l'exemple du cours : il ne peut rien chercher, et sa règle par chemin n'arrive jamais. Le **documentaliste** a pour consigne de n'écrire que dans `docs/` : rien ne l'y oblige. À la fin, vous saurez donner à un agent ce qu'il lui faut, et le prouver.
+Deux agents et un skill travaillent dans ce dépôt. Le **relecteur** a été écrit d'après l'exemple du cours : il ne peut rien chercher, et sa règle par chemin n'arrive jamais. Le **documentaliste** a pour consigne de n'écrire que dans `docs/` : rien ne l'y oblige. Le **skill**, lui, n'est jamais appelé. À la fin, vous saurez donner à un agent ce qu'il lui faut, et le prouver.
 
 Terminal Formation : à la racine. Terminal Dépôt : dans `travail/agents-personnalises`.
 
@@ -140,6 +140,39 @@ Copilot cherche **un** job, au nom imposé : le même que celui du fichier. Dur�
 
 **Question.** Une étape de préparation échoue. Copilot s'arrête-t-il ?
 
+## 5. Le skill que personne n'appelle (panne à réparer)
+
+Un **agent** dit qui travaille, et avec quels outils. Un **skill** dit comment faire une tâche précise : c'est un dossier, avec un fichier `SKILL.md` et, au besoin, d'autres fichiers. Copilot ne lit d'abord que le nom et la description de chaque skill. Il ouvre le reste le jour où une tâche y correspond.
+
+L'équipe a écrit `.github/skills/nouveautes.md`, pour que ses notes de version aient toujours la même forme. Personne ne l'a jamais vu servir.
+
+1. Que dit le banc du skill `nouveautes` ? Rangez-le comme Copilot l'attend, avec son `modele.md` à côté de lui.
+2. Relancez le banc : le skill manque toujours, et rien ne dit pourquoi. Demandez-le au CLI :
+
+   ```
+   npx --yes --package=@github/copilot@1.0.128 -c 'copilot skill list'
+   ```
+
+   Le numéro de ligne se compte sous le premier `---`.
+
+3. Une fois le skill proposé, lisez sa description entre crochets, comme le modèle la lit : saurait-il **quand** s'en servir ? Récrivez-la.
+4. `allowed-tools: shell` autorise d'avance toutes les commandes quand le skill sert. Relisez ses quatre étapes : que faut-il garder de cette ligne ?
+
+<details><summary>Indice 1 : la place</summary>
+
+Un dossier par skill, au nom du skill, et un nom de fichier imposé, en majuscules : `.github/skills/<nom>/SKILL.md`. [La documentation](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills).
+</details>
+<details><summary>Indice 2 : l'en-tête illisible</summary>
+
+En YAML, deux-points suivis d'une espace annoncent une valeur. Une phrase française en contient souvent : entourez-la de guillemets doubles.
+</details>
+<details><summary>Indice 3 : la description</summary>
+
+Deux phrases : ce que le skill produit, puis « À utiliser quand… », avec les mots qu'un collègue taperait.
+</details>
+
+**Question.** « Toute entrée est validée avant usage » : skill, ou règle par chemin ?
+
 ## Vérifier
 
 Committez et poussez sur `main`, attendez la fin des runs, puis :
@@ -156,7 +189,8 @@ make fait A=agents-personnalises
 - `applyTo` choisit **quand une règle est lue**. Il ne protège aucun fichier.
 - Une consigne oriente, un outil absent empêche, un contrôle après coup prouve.
 - `execute` vaut tous les autres outils réunis.
+- Un skill se choisit sur sa **description** : elle dit ce qu'il fait, et quand s'en servir.
 
-**Et à l'examen.** Attendez-vous à la forme du cours : `applyTo` et `tools` dans `.github/agents/security-reviewer.agent.md`, avec `read_file` et `search_files`. Retenez l'intention : *`applyTo` limits focus, `tools` defines the actions*. La branche et la PR, elles, ne dépendent jamais de la fiche de l'agent.
+**Et à l'examen.** Attendez-vous à la forme du cours : `applyTo` et `tools` dans `.github/agents/security-reviewer.agent.md`, avec `read_file` et `search_files`. Retenez l'intention : *`applyTo` limits focus, `tools` defines the actions*. La branche et la PR, elles, ne dépendent jamais de la fiche de l'agent. Les skills, eux, ne figurent pas dans le guide d'étude : ils servent au travail.
 
 **En dépôt privé**, rien ne change : les jobs comptent dans vos 2 000 minutes gratuites.
