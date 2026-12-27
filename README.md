@@ -48,6 +48,18 @@ Chacun se joue seul, sans avoir fait les autres. Il crée son propre dépôt, av
 
 Dans un atelier : `README.md` est l'énoncé, `corrige/` la solution expliquée.
 
+## GitHub workflow ou GitHub Agentic Workflow ?
+
+Deux noms proches, deux choses différentes :
+
+| | Ce que c'est | Dans cette formation |
+|---|---|---|
+| **GitHub workflow** | Un fichier YAML que GitHub Actions exécute : vous écrivez chaque étape | Pratiqué dans les ateliers, à partir d'[`actions-socle`](ateliers/actions-socle/README.md) |
+| **GitHub workflow qui lance un agent** | Le même fichier YAML, dont une étape appelle un agent, ici Copilot CLI | Pratiqué dans [`agent-dans-la-ci`](ateliers/agent-dans-la-ci/README.md) et `projet-final` |
+| **GitHub Agentic Workflow** (`gh aw`) | Un fichier Markdown : vous écrivez l'objectif et les limites, et `gh aw compile` en tire un workflow | À lire, pas à lancer : [la comparaison et un exemple](ateliers/agent-dans-la-ci/README.md#pour-aller-plus-loin--github-agentic-workflows-lecture) |
+
+**Le piège est la ligne du milieu** : un workflow YAML qui appelle Copilot CLI n'est pas un « GitHub Agentic Workflow », même si un agent y travaille. Ce nom désigne l'outil `gh aw`. Pour les reconnaître : une source `.yml` écrite à la main, ou une source `.md` avec son `.lock.yml`.
+
 ## Le quiz pratique
 
 Le quiz pratique et ses mini-cours sont remis par le formateur, avec l'application **Quiz Content Manager** pour les jouer.

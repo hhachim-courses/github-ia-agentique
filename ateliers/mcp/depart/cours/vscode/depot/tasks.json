@@ -1,0 +1,6 @@
+// À LIRE. Vraie place : .vscode/tasks.json. Des commandes nommées, à lancer depuis VS Code.
+// À relire dans une PR : avec "runOn": "folderOpen", une tâche peut partir à l'ouverture d'un dossier approuvé.
+{
+  "version": "2.0.0",
+  "tasks": [{ "label": "Tests", "type": "shell", "command": "npm test", "problemMatcher": [] }]
+}

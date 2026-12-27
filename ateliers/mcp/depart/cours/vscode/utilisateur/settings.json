@@ -1,0 +1,14 @@
+// À LIRE, pas à lancer. Les réglages GLOBAUX : ils valent dans TOUS vos projets VS Code.
+// Pour l'ouvrir : palette de commandes, « Preferences: Open User Settings (JSON) ».
+//  macOS   : ~/Library/Application Support/Code/User/settings.json
+//  Linux   : ~/.config/Code/User/settings.json
+//  Windows : %APPDATA%\Code\User\settings.json
+{
+  // Départ de chaque session Copilot : un plan d'abord, et on demande avant d'agir
+  "chat.defaultConfiguration": { "mode": "plan", "approvals": "manual" },
+  // true : sans demander. false : demander, pas interdire.
+  // Écrite dans .vscode/settings.json, cette règle serait ignorée par une session Copilot : un dépôt ne décide pas pour votre poste.
+  "chat.tools.terminal.autoApprove": { "/^npm test$/": true, "git push": false },
+  // Une vraie limite aux fichiers et au réseau des commandes de l'agent
+  "chat.agent.sandbox.enabled": "on"
+}

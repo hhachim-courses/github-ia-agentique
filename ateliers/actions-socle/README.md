@@ -4,6 +4,8 @@
 
 Un agent vient d'ouvrir une PR sur l'application « mini-tickets ». Ses tests sont rouges. Rien n'empêche pourtant de la fusionner. À la fin de l'atelier, vous saurez lire ce qui s'est passé, en garder la preuve, et bloquer cette PR pour de bon.
 
+Un **workflow** est un fichier YAML rangé dans `.github/workflows/`. Il dit quand démarrer (`on:`) et quoi exécuter : des jobs, faits d'étapes écrites d'avance. Chaque exécution est un **run**. Ici, aucune IA ne tourne dans le workflow : l'agent a écrit la PR, le workflow la contrôle. À ne pas confondre avec un *GitHub Agentic Workflow*, écrit en Markdown, où un agent choisit lui-même ses étapes.
+
 **Deux terminaux**, dans tous les ateliers :
 
 - **Formation** : à la racine de la formation, pour les commandes `make` ;

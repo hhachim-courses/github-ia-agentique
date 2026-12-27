@@ -191,7 +191,32 @@ Il passe par `env:` (`NUMERO: ${{ inputs.pr }}`), puis `"$NUMERO"`. Écrit direc
 
 ## Pour aller plus loin : GitHub Agentic Workflows (lecture)
 
-Lisez `cours/revue-quotidienne.md`. On écrit du Markdown ; `gh aw compile` en tire un workflow. Retrouvez-y vos exercices : les lectures seules, et `safe-outputs`, l'écriture confiée à un autre job. Avec Copilot, il faut une offre **payante** : Free et Student ne marchent pas.
+Dans vos exercices, un **GitHub workflow** ordinaire lance un agent : le YAML est à vous, et chaque protection aussi. Appeler Copilot CLI n'en fait pas un « GitHub Agentic Workflow ». Un **GitHub Agentic Workflow** part de l'autre bout : vous écrivez l'objectif et les limites en Markdown, et l'outil `gh aw` fabrique le workflow.
+
+| | Workflow sans IA | Workflow qui lance un agent (vos exercices) | GitHub Agentic Workflow |
+|---|---|---|---|
+| Vous écrivez | `.yml` : les étapes | `.yml` : les étapes, dont une appelle l'agent | `.md` : des réglages en tête, puis la consigne |
+| GitHub exécute | ce `.yml` | ce `.yml` | le `.lock.yml` tiré du `.md` par `gh aw compile` |
+| Qui choisit les gestes | vous | l'agent, dans son étape | l'agent, dans son job |
+| Écrire sur GitHub | `permissions` | un second job, à construire (exercice 3) | `safe-outputs` : ce second job est fourni |
+| Convient à | tests, build, déploiement | un agent dont on veut voir chaque rouage | triage, enquête, relecture, rapport |
+
+Pour choisir : si les mêmes entrées doivent toujours donner le même résultat, pas d'agent. S'il faut lire, comprendre et juger, un agent.
+
+Lisez maintenant `cours/revue-quotidienne.md`, et retrouvez-y vos exercices : les lectures seules, et `safe-outputs`. Pour s'en servir, on committe le `.md` **et** le `.lock.yml`. On recompile après tout changement des réglages en tête ; la consigne, elle, est relue à chaque run.
+
+**Et sans `safe-outputs` ?** L'oublier ne veut pas dire « aucune écriture » : `gh aw` ajoute alors `create-issue`, une issue au plus par run. Pour l'interdire à l'agent, il faut l'écrire :
+
+```yaml
+safe-outputs:
+  create-issue: false
+```
+
+`gh aw` peut encore ouvrir une issue lui-même, par exemple quand le run échoue ; `report-failure-as-issue: false` coupe ce cas. Et `contents: write` dans `permissions` est refusé à la compilation : l'agent lit, un autre job écrit.
+
+**À lire, pas à lancer.** Avec Copilot, il faut une offre **payante** : Free et Student ne marchent pas. D'autres moteurs, comme Claude ou Codex, demandent leur propre clé.
+
+Sources : [How they work](https://github.github.com/gh-aw/introduction/how-they-work/), [Compilation process](https://github.github.com/gh-aw/reference/compilation-process/), [Safe outputs](https://github.github.com/gh-aw/reference/safe-outputs/).
 
 ## Vérifier
 

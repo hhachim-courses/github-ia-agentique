@@ -158,6 +158,21 @@ Qui choisit le nom d'un serveur ? Celui qui écrit `.mcp.json`. Et une adresse c
 
 **Question.** Un agent modifie `outils-mcp/serveur-taches.mjs` lui-même. La commande n'a pas changé. La liste l'arrête-t-elle ? Que faut-il en plus ?
 
+## Pour aller plus loin : les réglages de VS Code (lecture)
+
+VS Code a deux niveaux de réglages. Des modèles commentés sont dans `cours/vscode/`, dans votre dépôt.
+
+| Niveau | Vraie place | Vaut pour | Modèle |
+|---|---|---|---|
+| Projet | le dossier `.vscode/` du dépôt | toute l'équipe, dans ce projet | `cours/vscode/depot/` |
+| Global | `settings.json` de l'utilisateur, hors du dépôt | vous, dans tous vos projets | `cours/vscode/utilisateur/` |
+
+- **Le projet gagne** sur le global, clé par clé. Sauf pour les approbations de commandes d'une session Copilot : seul le global compte, sinon un dépôt cloné déciderait de ce que l'agent lance chez vous.
+- **`.vscode/mcp.json`** garde l'ancien format, avec la clé `servers`, et Copilot CLI ne le lit pas. Pour un nouveau projet, écrivez `.mcp.json`.
+- **Relisez `.vscode/` dans une PR** : une tâche peut démarrer à l'ouverture du dossier, si vous l'avez approuvé.
+
+Sources : [Settings](https://code.visualstudio.com/docs/configure/settings), [Approvals](https://code.visualstudio.com/docs/agents/run/approvals), [Workspace Trust](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust).
+
 ## Vérifier
 
 ```bash

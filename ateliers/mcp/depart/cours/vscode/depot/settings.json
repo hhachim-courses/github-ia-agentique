@@ -1,0 +1,11 @@
+// À LIRE, pas à lancer. Vraie place : .vscode/settings.json, à la racine du dépôt.
+// Pour qui : toute l'équipe, dans CE projet. Il gagne sur les réglages de l'utilisateur, clé par clé.
+// Copilot CLI ne lit pas ce fichier.
+{
+  // Le message de commit que Copilot propose (expérimental)
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    { "text": "En français, une ligne, préfixe feat, fix ou docs." }
+  ],
+  // Noter dans git ce que l'agent a écrit : off, chatAndAgent ou all
+  "git.addAICoAuthor": "chatAndAgent"
+}

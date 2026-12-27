@@ -1,0 +1,4 @@
+// À LIRE. Vraie place : .vscode/extensions.json. VS Code propose ces extensions, il ne les installe pas tout seul.
+{
+  "recommendations": ["GitHub.vscode-pull-request-github", "github.vscode-github-actions"]
+}
