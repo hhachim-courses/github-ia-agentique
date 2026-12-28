@@ -218,6 +218,96 @@ make fait A=plan-avant-code
 
 Les lignes « essai : » jouent vos jobs sur votre machine, avec un faux `gh` et des PR inventées. Rien n'est envoyé à GitHub.
 
+## Pour aller plus loin : garder la trace d'un changement (lecture)
+
+Ici, le contrat est dans l'issue et le plan dans la PR. Pour un changement plus gros, on veut tout retrouver au même endroit, des mois plus tard. [Spec Kit](https://github.com/github/spec-kit), de GitHub, crée un dossier par changement. Nous lui donnons le numéro de l'issue :
+
+```text
+specs/012-export-csv/
+├── spec.md          le besoin                          Spec Kit
+├── plan.md          la solution prévue                 Spec Kit
+├── research.md      les choix de ce changement         Spec Kit
+├── tasks.md         les étapes                         Spec Kit
+├── evidence.md      ce qui prouve que ça marche        notre ajout
+└── explanations/    une question, une réponse simple   notre ajout
+```
+
+C'est une **convention proposée par cette formation**, pas un point du cours ni de l'examen. Pourquoi celle-ci, et ce que nous avons écarté : [ADR 0001](../../docs/adr/0001-un-dossier-par-changement.md).
+
+**Le numéro.** Seul, Spec Kit prend le numéro suivant, pas celui de l'issue. Donnez-lui le dossier :
+
+```
+/speckit-specify SPECIFY_FEATURE_DIRECTORY=specs/012-export-csv Exporter les tickets filtrés en CSV
+```
+
+**Retrouver les fichiers de l'issue 12.**
+
+```
+n=12
+find specs/$(printf '%03d' "$n")-*/ -type f
+git log --all --oneline -- "specs/$(printf '%03d' "$n")-*"
+```
+
+La première commande liste ses fichiers ; la seconde cherche aussi sur les autres branches. Écrivez `n=12`, pas `n=012`. Sur GitHub.com : touche `t` dans le dépôt, puis `specs/012-`. Dans l'autre sens : `gh issue view 12`.
+
+**L'issue et `spec.md` : pas de copie.**
+
+| | L'issue | `spec.md` |
+|---|---|---|
+| Contient | la demande en quelques lignes, la discussion, l'état | le besoin précis, relu en PR |
+| Fait foi | tant que `spec.md` n'existe pas | dès qu'il est fusionné |
+| Si le besoin change | on en discute ici | on le corrige ici, par une PR |
+
+Une fois `spec.md` fusionné, l'issue reçoit un **lien**, pas une copie. On garde son texte d'origine : c'est la trace de la demande.
+
+Dans cet atelier, il n'y a pas de `spec.md` : c'est l'issue qui fait foi, et le contrôle la lit.
+
+**Décider ou expliquer ?**
+
+| Fichier | Il répond à | Exemple |
+|---|---|---|
+| ADR, dans `docs/adr/` | Qu'a-t-on décidé pour longtemps, et qu'a-t-on écarté ? | « Tous nos exports passent par une file d'attente » |
+| `research.md` | Qu'a-t-on choisi pour ce changement ? | « Du CSV, pas de l'Excel » |
+| `explanations/` | Pourquoi est-ce ainsi ? Bon ou mauvais, sans rien décider | « Pourquoi ce workflow a échoué, et les pistes », « Pourquoi l'export reste rapide » |
+
+Dans une explication, écrivez « hypothèse » tant que la cause n'est pas vérifiée.
+
+**Les preuves expirent.** Un artefact disparaît après 90 jours par défaut. Notez donc dans `evidence.md` le résultat, le commit testé, le lien, l'empreinte et la date d'expiration. Pour savoir s'il est encore là :
+
+```
+gh api repos/{owner}/{repo}/actions/artifacts/<id> --jq '[.expired, .expires_at, .digest]'
+```
+
+`true` : il a expiré. Erreur 404 : il est supprimé, ou vous n'y avez pas accès. Dans les deux cas, le résultat noté reste. Une preuve à garder plus longtemps se joint à une release avant cette date.
+
+## Pour aller plus loin : `CONTRIBUTING.md` (lecture)
+
+Comment un nouveau venu apprend-il qu'il faut une issue, un plan, puis une PR ? Par `CONTRIBUTING.md`. GitHub montre un lien vers ce fichier quand quelqu'un ouvre une issue ou une PR.
+
+| Fichier | Pour qui |
+|---|---|
+| `README.md` | ceux qui découvrent ou utilisent le projet |
+| `CONTRIBUTING.md` | les humains qui proposent un changement |
+| `AGENTS.md` | les agents |
+
+Un exemple court :
+
+```md
+# Contribuer
+
+1. Ouvrez une issue. Une faute de frappe : une PR suffit.
+2. Écrivez le plan, faites-le relire **avant** de coder.
+3. Lancez `npm test`.
+4. Ouvrez la PR avec `Closes #12`. Une autre personne la relit.
+
+Un agent a écrit le code ? Vous en répondez : relisez-le d'abord.
+Une faille ? Jamais dans une issue publique : voir `SECURITY.md`.
+```
+
+- **Où le mettre** : `.github/`, sinon la racine, sinon `docs/`. GitHub montre le premier trouvé, dans cet ordre. Sans aucun des trois, il prend celui du dépôt **public** `.github` de l'organisation ou du compte.
+- **Il conseille, il ne bloque rien.** C'est `require-plan`, rendu obligatoire par le ruleset, qui impose le plan.
+- **Pour un agent**, ne comptez pas sur une lecture automatique : la [page de GitHub sur les instructions de Copilot](https://docs.github.com/en/copilot/reference/custom-instructions-support) ne cite pas ce fichier. Écrivez dans `AGENTS.md` : « lis `CONTRIBUTING.md` avant de proposer un changement ».
+
 ## À retenir
 
 - Une demande vague donne une PR plausible. Un contrat dit **quoi, où, et comment on saura**.
