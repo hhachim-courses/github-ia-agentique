@@ -19,10 +19,11 @@ Avant d'inventer, nous avons cherché ce qui existe. Nous n'avons trouvé aucun 
 
 1. On adopte **Spec Kit** : un dossier `specs/<NNN>-<sujet>/` par changement.
 2. `NNN` est le **numéro de l'issue**, sur trois chiffres au moins. On le donne à Spec Kit avec `SPECIFY_FEATURE_DIRECTORY`.
-3. On ajoute deux choses, et on dit qu'elles sont de nous : `evidence.md` et `explanations/`.
+3. On ajoute trois choses, et on dit qu'elles sont de nous : `evidence.md`, `explanations/` et la section « Reprise » de `tasks.md`.
 4. Les fichiers de preuve restent des artefacts. `evidence.md` garde le résultat, le commit testé, le lien, l'empreinte et la date d'expiration.
 5. Une décision durable va dans un ADR, un choix propre au changement dans `research.md`.
 6. L'**issue** porte la demande et la discussion. **`spec.md`** porte le besoin précis, et fait foi dès qu'il est fusionné. L'issue donne son lien.
+7. La **progression** est dans `tasks.md` : les cases cochées, et « Reprise » pour une tâche arrêtée au milieu.
 
 ## Idées écartées
 
@@ -36,6 +37,7 @@ Avant d'inventer, nous avons cherché ce qui existe. Nous n'avons trouvé aucun 
 | OpenSpec | Idée proche, mais Spec Kit est maintenu par GitHub, le sujet de cette formation |
 | Les KEP tels quels | Trop lourds ici. On garde le numéro d'issue |
 | Recopier l'issue dans `spec.md`, ou garder les deux à jour | Deux textes finissent par se contredire |
+| Un fichier `progress.md` | `tasks.md` dit déjà ce qui est fait ; deux listes finiraient par se contredire |
 | Tout expliquer dans les ADR | Un ADR décide, une explication fait comprendre. Mélangés, on ne retrouve plus les décisions |
 
 ## Conséquences

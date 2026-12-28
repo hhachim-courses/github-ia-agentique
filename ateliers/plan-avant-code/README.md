@@ -272,6 +272,27 @@ Dans cet atelier, il n'y a pas de `spec.md` : c'est l'issue qui fait foi, et le 
 
 Dans une explication, écrivez « hypothèse » tant que la cause n'est pas vérifiée.
 
+**Une tâche longue : où est la progression ?**
+
+| Question | Où |
+|---|---|
+| Qu'est-ce qui est fait ? | `tasks.md` : `/speckit-implement` demande à l'agent de cocher `[X]` chaque tâche finie |
+| Où en était-on, au milieu d'une tâche ? | la section « Reprise », en haut de `tasks.md` : notre ajout |
+| Où en est-on, pour l'équipe ? | la PR en brouillon, avec un lien vers `tasks.md` |
+
+```md
+## Reprise
+
+- **En cours :** T004, les lignes en erreur sont encore perdues
+- **Prochain geste :** rendre leur numéro dans `src/import/rapport.mjs`
+- **Bloqué par :** rien
+```
+
+- **Réécrite** à chaque arrêt, jamais allongée : l'historique est dans git.
+- Une case se coche **après** la vérification, dans le même commit que le code. On pousse à chaque tâche.
+- **Sur une autre machine**, redonnez le dossier : `export SPECIFY_FEATURE_DIRECTORY=specs/034-import-tickets` avant de lancer l'agent. Spec Kit le retient dans `.specify/feature.json`, que git ignore.
+- Le `plan.md` et les *checkpoints* de Copilot CLI, dans `~/.copilot/session-state/`, restent sur le poste : ils ne remplacent pas `tasks.md`.
+
 **Les preuves expirent.** Un artefact disparaît après 90 jours par défaut. Notez donc dans `evidence.md` le résultat, le commit testé, le lien, l'empreinte et la date d'expiration. Pour savoir s'il est encore là :
 
 ```
