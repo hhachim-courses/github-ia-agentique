@@ -173,6 +173,26 @@ Deux phrases : ce que le skill produit, puis « À utiliser quand… », avec le
 
 **Question.** « Toute entrée est validée avant usage » : skill, ou règle par chemin ?
 
+## Pour aller plus loin : partager avec toute l'organisation (lecture)
+
+Vos agents servent à un seul dépôt. Pour les donner à toute une organisation, on les range dans un dépôt au nom imposé : **`.github-private`**. Il faut une organisation avec Copilot et, pour les réglages, une entreprise GitHub : lisez, ne lancez rien.
+
+| Dans `.github-private` | Rôle |
+|---|---|
+| `agents/<nom>.agent.md` | L'agent est proposé à toute l'organisation, même à qui n'a pas accès à ce dépôt |
+| `.github/agents/<nom>.agent.md` | L'agent ne sert que dans ce dépôt : c'est là qu'on le **teste** avant de le publier |
+| `copilot/managed-settings.json` | Les réglages que l'**entreprise** impose : serveurs MCP, permissions, plugins |
+| `copilot/team-mappings.json` et `copilot/teams/` | Les exceptions, équipe par équipe |
+
+- **Le piège** : `agents/` publie, `.github/agents/` teste. Un seul dossier d'écart.
+- **Agents** : un dépôt `.github` convient aussi. **Réglages** : l'entreprise choisit l'organisation dont le `.github-private` fait foi.
+- **Protégez ce dépôt** : une PR relue pour chaque changement. Un agent modifié ici change chez tout le monde.
+- **Une règle imposée ne vaut pas partout.** Quand vous assignez une issue à Copilot, il travaille sur GitHub Actions : les permissions et la liste des serveurs MCP de l'entreprise n'y sont pas lues.
+
+Vous écrirez un `managed-settings.json` dans l'atelier [`mcp`](../mcp/README.md#4-la-liste-des-serveurs-permis-panne-à-réparer), posé sur une machine au lieu d'un dépôt.
+
+Sources : [Custom agents in your organization](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-organization/prepare-for-custom-agents), [Testing and releasing custom agents](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/test-custom-agents), [Creating a .github-private repository](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/create-github-private-repo), [Overriding settings for enterprise teams](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/override-settings-for-teams), [Enterprise managed settings](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings).
+
 ## Vérifier
 
 Committez et poussez sur `main`, attendez la fin des runs, puis :

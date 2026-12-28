@@ -156,6 +156,8 @@ Une entreprise peut poser sur chaque machine un fichier `managed-settings.json`.
 Qui choisit le nom d'un serveur ? Celui qui écrit `.mcp.json`. Et une adresse comme `https://api.githubcopilot.com*`, que laisse-t-elle passer ?
 </details>
 
+**Dans une vraie entreprise**, ce fichier peut aussi vivre une seule fois sur GitHub, dans le dépôt `.github-private` : [ce qu'on y range](../agents-personnalises/README.md#pour-aller-plus-loin--partager-avec-toute-lorganisation-lecture). Si les deux existent, un serveur doit être permis par les deux listes.
+
 **Question.** Un agent modifie `outils-mcp/serveur-taches.mjs` lui-même. La commande n'a pas changé. La liste l'arrête-t-elle ? Que faut-il en plus ?
 
 ## Pour aller plus loin : les réglages de VS Code (lecture)
