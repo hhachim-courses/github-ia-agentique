@@ -58,6 +58,17 @@ Ce script joue le rôle de Copilot : pas besoin d'abonnement. L'essai avec le vr
 
 **À vous de le casser.** Votre hook refuse `sudo`. Trouvez, **sans la lancer**, une commande qui le contourne. Qu'en concluez-vous sur les listes d'interdictions ?
 
+**Et après l'outil ?** D'autres événements observent, sans rien empêcher :
+
+| Événement | Se déclenche | Peut refuser |
+|---|---|---|
+| `preToolUse` | avant l'outil | **oui** |
+| `postToolUse` | quand l'outil a marché | non, c'est déjà fait |
+| `postToolUseFailure` | quand l'outil a échoué : fichier absent, texte à remplacer introuvable | non, mais il peut conseiller l'agent |
+| `errorOccurred` | sur une erreur de l'agent lui-même, comme un appel au modèle | non |
+
+Le piège : une commande `bash` qui finit en erreur déclenche `postToolUse`, pas `postToolUseFailure`. Pour Copilot CLI, l'outil a bien lancé la commande ; c'est la commande qui a échoué. Un journal d'audit a donc besoin des deux. Et un outil refusé par `preToolUse` n'apparaît dans aucun.
+
 ## 3. L'approbation qui ne débloque rien (panne à réparer)
 
 **D'abord, un garde-fou de GitHub.** La PR vient d'un bot : ses contrôles attendent qu'une personne les autorise. Bouton *Approve workflows to run* sur la PR, ou :
