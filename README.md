@@ -77,6 +77,8 @@ make modele
 
 Les workflows ne changent pas. Sur un dépôt public, `make runner` refuse de démarrer si une PR extérieure pouvait lancer du code chez vous.
 
+Les autres raisons d'avoir son propre runner, comme un serveur joignable seulement depuis le réseau de l'entreprise : [quand faut-il ses propres runners ?](ateliers/agent-dans-la-ci/README.md#pour-aller-plus-loin--quand-faut-il-ses-propres-runners--lecture)
+
 ## Pour aller plus loin
 
 Réviser la théorie : le parcours de Microsoft Learn qui prépare la certification GH-600.

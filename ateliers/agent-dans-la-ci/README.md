@@ -218,6 +218,26 @@ safe-outputs:
 
 Sources : [How they work](https://github.github.com/gh-aw/introduction/how-they-work/), [Compilation process](https://github.github.com/gh-aw/reference/compilation-process/), [Safe outputs](https://github.github.com/gh-aw/reference/safe-outputs/).
 
+## Pour aller plus loin : quand faut-il ses propres runners ? (lecture)
+
+Un **runner** est la machine qui exécute un job. Celui de GitHub suffit à tous vos exercices. Un **self-hosted runner** est une machine à vous : ne le choisissez que si un besoin l'exige.
+
+| Besoin | Runner |
+|---|---|
+| Tests, build, agent ; les paquets viennent d'Internet | Standard, chez GitHub |
+| Plus de CPU, de mémoire ou de disque | *Larger runner*, chez GitHub |
+| **Un registre de paquets, ou un autre serveur, joignable seulement depuis le réseau de l'entreprise** | *Self-hosted runner* dans ce réseau |
+| Un matériel, un système ou un logiciel que GitHub ne propose pas | *Self-hosted runner* |
+| Utiliser des machines déjà payées, sans consommer de minutes | *Self-hosted runner* ; c'est ce que fait `make runner` |
+
+Pour un workflow ordinaire, il y a d'autres chemins vers le réseau de l'entreprise : un *larger runner* relié à un réseau privé Azure, WireGuard, ou une passerelle d'API avec OIDC.
+
+**Le prix à payer** : vous entretenez la machine, et un job peut y laisser des traces. Préférez un runner **éphémère**, qui ne sert qu'à un job. Sur un dépôt public, presque jamais : l'inconnu de l'exercice 4 ferait tourner son code dans votre réseau.
+
+**Avec l'agent cloud de Copilot**, on choisit le runner par `runs-on`, dans `copilot-setup-steps.yml`. Pour joindre le réseau interne, sa documentation cite le *self-hosted runner*, ou le *larger runner* avec un réseau privé Azure. Sur un *self-hosted runner*, il faut désactiver le pare-feu intégré de l'agent, sinon il est bloqué, et limiter le réseau vous-même.
+
+Sources : [Self-hosted runners](https://docs.github.com/en/actions/concepts/runners/self-hosted-runners), [Private networking](https://docs.github.com/en/actions/concepts/runners/private-networking), [Secure use](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners), [Customize the agent environment](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment).
+
 ## Vérifier
 
 ```bash
