@@ -147,4 +147,6 @@ make fait A=garde-fous
 
 **Et à l'examen.** Attendez-vous aux formes du cours : `* @core-team` en fin de CODEOWNERS, `copilot agent run CodeAgent --allow-tool 'read,search'`, `--allow-tool 'shell(git)'`, un hook avec `"tools"` et `"rules"`, et `github-copilot[bot]`. La commande réelle est `copilot --agent CodeAgent -p "…"`. Le cours dit aussi que Copilot ne signe pas ses commits : l'agent cloud les signe aujourd'hui.
 
+**Qui a le droit de faire quoi ?** La fiche [qui-peut-quoi.pdf](qui-peut-quoi.pdf) répond, action par action : personnes, agents Copilot, workflows, Dependabot. Les cases « ? » n'ont pas de réponse dans la documentation : essayez-les sur un dépôt jetable.
+
 **En dépôt privé**, avec l'offre gratuite, GitHub refuse les rulesets et n'applique pas CODEOWNERS. Les contrôles s'affichent, mais rien ne bloque : seuls comptent les droits de chacun. C'est le sujet de `jetons-et-perimetres`.
